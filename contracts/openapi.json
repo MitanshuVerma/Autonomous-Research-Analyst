@@ -424,6 +424,96 @@
           }
         }
       }
+    },
+    "/api/v1/sessions/{session_id}/sources": {
+      "get": {
+        "tags": [
+          "sources"
+        ],
+        "summary": "Read Session Sources",
+        "description": "List normalized, deduplicated sources collected for a research session.",
+        "operationId": "read_session_sources_api_v1_sessions__session_id__sources_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "access_status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SourceAccessStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Status"
+            }
+          },
+          {
+            "name": "source_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SourceType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SourceResponse"
+                  },
+                  "title": "Response Read Session Sources Api V1 Sessions  Session Id  Sources Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -871,6 +961,185 @@
           "cancelled"
         ],
         "title": "SessionStatus"
+      },
+      "SourceAccessStatus": {
+        "type": "string",
+        "enum": [
+          "metadata_only",
+          "abstract_only",
+          "full_text_accessible",
+          "inaccessible"
+        ],
+        "title": "SourceAccessStatus"
+      },
+      "SourceResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "authors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Authors"
+          },
+          "abstract": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abstract"
+          },
+          "publication_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publication Date"
+          },
+          "venue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Venue"
+          },
+          "doi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doi"
+          },
+          "arxiv_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arxiv Id"
+          },
+          "semantic_scholar_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Semantic Scholar Id"
+          },
+          "canonical_url": {
+            "type": "string",
+            "title": "Canonical Url"
+          },
+          "source_type": {
+            "$ref": "#/components/schemas/SourceType"
+          },
+          "access_status": {
+            "$ref": "#/components/schemas/SourceAccessStatus"
+          },
+          "providers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Providers"
+          },
+          "provider_metadata": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Provider Metadata"
+          },
+          "content_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Hash"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "session_id",
+          "title",
+          "authors",
+          "abstract",
+          "publication_date",
+          "venue",
+          "doi",
+          "arxiv_id",
+          "semantic_scholar_id",
+          "canonical_url",
+          "source_type",
+          "access_status",
+          "providers",
+          "provider_metadata",
+          "content_hash",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "SourceResponse",
+        "description": "Normalized, deduplicated source returned by GET /api/v1/sessions/{id}/sources."
+      },
+      "SourceType": {
+        "type": "string",
+        "enum": [
+          "paper",
+          "preprint",
+          "institutional_report",
+          "webpage",
+          "other"
+        ],
+        "title": "SourceType"
       },
       "SubQuestionInput": {
         "properties": {

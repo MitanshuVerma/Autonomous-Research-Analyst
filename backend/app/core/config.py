@@ -44,6 +44,16 @@ class Settings(BaseSettings):
     embedding_model: str = "text-embedding-004"
     embedding_dimension: int = Field(default=768, ge=1, le=4096)
 
+    # Search providers (credentials from env only — never hardcoded)
+    arxiv_api_base_url: str = "https://export.arxiv.org/api/query"
+    semantic_scholar_api_url: str = "https://api.semanticscholar.org/graph/v1"
+    semantic_scholar_api_key: str | None = None
+    web_search_provider: Literal["tavily"] = "tavily"
+    tavily_api_key: str | None = None
+    tavily_api_url: str = "https://api.tavily.com/search"
+    search_retry_attempts: int = Field(default=2, ge=0, le=5)
+    search_max_queries_per_sub_question: int = Field(default=3, ge=1, le=6)
+
     # Bounded workflow & HTTP safety limits (consumed by later phases)
     max_sources_per_sub_question: int = Field(default=10, ge=1, le=50)
     max_sources_per_session: int = Field(default=30, ge=1, le=200)
@@ -52,7 +62,13 @@ class Settings(BaseSettings):
     provider_max_concurrency: int = Field(default=4, ge=1, le=20)
     max_fetch_bytes: int = Field(default=5_242_880, ge=1024, le=52_428_800)
 
-    @field_validator("database_url", "gemini_api_key", mode="before")
+    @field_validator(
+        "database_url",
+        "gemini_api_key",
+        "semantic_scholar_api_key",
+        "tavily_api_key",
+        mode="before",
+    )
     @classmethod
     def _empty_string_to_none(cls, value: object) -> object:
         if isinstance(value, str) and value.strip() == "":
