@@ -207,10 +207,269 @@
           }
         }
       }
+    },
+    "/api/v1/sessions/{session_id}/plan": {
+      "get": {
+        "tags": [
+          "plans"
+        ],
+        "summary": "Read Research Plan",
+        "description": "Return the latest plan version, generating version 1 if the session is still in draft.",
+        "operationId": "read_research_plan_api_v1_sessions__session_id__plan_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchPlanResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "plans"
+        ],
+        "summary": "Update Research Plan",
+        "description": "Persist user edits as a new plan version while preserving history.",
+        "operationId": "update_research_plan_api_v1_sessions__session_id__plan_put",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePlanRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchPlanResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/approve-plan": {
+      "post": {
+        "tags": [
+          "plans"
+        ],
+        "summary": "Approve Research Plan",
+        "description": "Approve the current research plan version and unlock workflow execution.",
+        "operationId": "approve_research_plan_api_v1_sessions__session_id__approve_plan_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ApprovePlanRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovePlanResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "ApprovePlanRequest": {
+        "properties": {
+          "expected_version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version"
+          }
+        },
+        "type": "object",
+        "title": "ApprovePlanRequest",
+        "description": "Optional optimistic-concurrency payload for plan approval."
+      },
+      "ApprovePlanResponse": {
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/ResearchPlanResponse"
+          },
+          "session": {
+            "$ref": "#/components/schemas/ResearchSessionResponse"
+          },
+          "run_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Run Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan",
+          "session",
+          "run_id"
+        ],
+        "title": "ApprovePlanResponse",
+        "description": "Response returned when a research plan is approved."
+      },
       "CreateSessionRequest": {
         "properties": {
           "research_question": {
@@ -349,6 +608,118 @@
         ],
         "title": "HealthResponse",
         "description": "Health check response aligned with the shared frontend contract."
+      },
+      "ResearchPlanResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "research_question": {
+            "type": "string",
+            "title": "Research Question"
+          },
+          "scope_assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Scope Assumptions"
+          },
+          "ambiguities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Ambiguities"
+          },
+          "comparison_dimensions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Comparison Dimensions"
+          },
+          "sub_questions": {
+            "items": {
+              "$ref": "#/components/schemas/SubQuestionResponse"
+            },
+            "type": "array",
+            "title": "Sub Questions"
+          },
+          "model_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Name"
+          },
+          "prompt_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Version"
+          },
+          "approved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "session_id",
+          "version",
+          "research_question",
+          "scope_assumptions",
+          "ambiguities",
+          "comparison_dimensions",
+          "sub_questions",
+          "model_name",
+          "prompt_version",
+          "approved_at",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ResearchPlanResponse",
+        "description": "Structured persisted research plan version."
       },
       "ResearchScopeConfig": {
         "properties": {
@@ -500,6 +871,178 @@
           "cancelled"
         ],
         "title": "SessionStatus"
+      },
+      "SubQuestionInput": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 8,
+            "title": "Question"
+          },
+          "search_queries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Search Queries"
+          },
+          "source_types": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "academic",
+                "web"
+              ]
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Source Types"
+          },
+          "inclusion_criteria": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Inclusion Criteria"
+          },
+          "exclusion_criteria": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Exclusion Criteria"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question",
+          "search_queries"
+        ],
+        "title": "SubQuestionInput",
+        "description": "Sub-question schema shared between LLM generation and user edits."
+      },
+      "SubQuestionResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "search_queries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Search Queries"
+          },
+          "source_types": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "academic",
+                "web"
+              ]
+            },
+            "type": "array",
+            "title": "Source Types"
+          },
+          "inclusion_criteria": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Inclusion Criteria"
+          },
+          "exclusion_criteria": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Exclusion Criteria"
+          },
+          "display_order": {
+            "type": "integer",
+            "title": "Display Order"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SubQuestionStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "question",
+          "search_queries",
+          "source_types",
+          "inclusion_criteria",
+          "exclusion_criteria",
+          "display_order",
+          "status"
+        ],
+        "title": "SubQuestionResponse",
+        "description": "Persisted sub-question returned inside ResearchPlanResponse."
+      },
+      "SubQuestionStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "searching",
+          "completed",
+          "failed"
+        ],
+        "title": "SubQuestionStatus"
+      },
+      "UpdatePlanRequest": {
+        "properties": {
+          "scope_assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Scope Assumptions"
+          },
+          "ambiguities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Ambiguities"
+          },
+          "comparison_dimensions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Comparison Dimensions"
+          },
+          "sub_questions": {
+            "items": {
+              "$ref": "#/components/schemas/SubQuestionInput"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 3,
+            "title": "Sub Questions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sub_questions"
+        ],
+        "title": "UpdatePlanRequest",
+        "description": "Payload accepted by PUT /api/v1/sessions/{session_id}/plan."
       },
       "ValidationError": {
         "properties": {

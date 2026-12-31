@@ -34,6 +34,16 @@ class Settings(BaseSettings):
     db_connect_timeout_seconds: float = Field(default=5.0, gt=0)
     db_echo: bool = False
 
+    # LLM & Embeddings (all credentials from env only — never hardcoded)
+    llm_provider: Literal["gemini"] = "gemini"
+    gemini_api_key: str | None = None
+    gemini_api_base_url: str = "https://generativelanguage.googleapis.com/v1beta"
+    llm_model: str = "gemini-2.5-flash"
+    llm_timeout_seconds: float = Field(default=45.0, gt=0, le=180)
+    embedding_provider: Literal["gemini"] = "gemini"
+    embedding_model: str = "text-embedding-004"
+    embedding_dimension: int = Field(default=768, ge=1, le=4096)
+
     # Bounded workflow & HTTP safety limits (consumed by later phases)
     max_sources_per_sub_question: int = Field(default=10, ge=1, le=50)
     max_sources_per_session: int = Field(default=30, ge=1, le=200)
@@ -42,7 +52,7 @@ class Settings(BaseSettings):
     provider_max_concurrency: int = Field(default=4, ge=1, le=20)
     max_fetch_bytes: int = Field(default=5_242_880, ge=1024, le=52_428_800)
 
-    @field_validator("database_url", mode="before")
+    @field_validator("database_url", "gemini_api_key", mode="before")
     @classmethod
     def _empty_string_to_none(cls, value: object) -> object:
         if isinstance(value, str) and value.strip() == "":
