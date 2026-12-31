@@ -4,7 +4,7 @@ import { Button, PageTitle, Prose } from '@/components/ui';
 
 export function NotFoundPage() {
   return (
-    <PageContainer size="narrow" className="py-16">
+    <PageContainer size="narrow" className="pt-20 pb-16">
       <PageTitle>Page not found</PageTitle>
       <Prose className="mt-3">
         The requested route does not exist in this research workspace. Check the session ID or

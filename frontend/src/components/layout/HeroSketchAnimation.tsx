@@ -47,7 +47,15 @@ export function HeroSketchAnimation() {
         {/* Tiny sheet header dots & hairline rule */}
         <circle cx="58" cy="44" r="2.2" fill="rgba(226, 232, 240, 0.35)" />
         <circle cx="70" cy="44" r="2.2" fill="rgba(226, 232, 240, 0.2)" />
-        <line x1="88" y1="44" x2="178" y2="44" stroke="rgba(148, 163, 184, 0.28)" strokeWidth="2" strokeLinecap="round" />
+        <line
+          x1="88"
+          y1="44"
+          x2="178"
+          y2="44"
+          stroke="rgba(148, 163, 184, 0.28)"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
         <line x1="36" y1="62" x2="344" y2="62" stroke="rgba(226, 232, 240, 0.1)" strokeWidth="1" />
 
         {/* Drafted claim title */}
@@ -99,7 +107,14 @@ export function HeroSketchAnimation() {
         />
 
         {/* Divider */}
-        <line x1="64" y1="176" x2="316" y2="176" stroke="rgba(226, 232, 240, 0.08)" strokeWidth="1" />
+        <line
+          x1="64"
+          y1="176"
+          x2="316"
+          y2="176"
+          stroke="rgba(226, 232, 240, 0.08)"
+          strokeWidth="1"
+        />
 
         {/* Supported evidence row */}
         <motion.rect
@@ -170,8 +185,24 @@ export function HeroSketchAnimation() {
         />
 
         {/* Subtle bottom citation locator bar */}
-        <line x1="64" y1="292" x2="148" y2="292" stroke="rgba(56, 189, 248, 0.45)" strokeWidth="2" strokeLinecap="round" />
-        <line x1="264" y1="292" x2="316" y2="292" stroke="rgba(148, 163, 184, 0.28)" strokeWidth="2" strokeLinecap="round" />
+        <line
+          x1="64"
+          y1="292"
+          x2="148"
+          y2="292"
+          stroke="rgba(56, 189, 248, 0.45)"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+        <line
+          x1="264"
+          y1="292"
+          x2="316"
+          y2="292"
+          stroke="rgba(148, 163, 184, 0.28)"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
 
         {/* Crisp angled animated pencil locked precisely to tip at (0, 0) */}
         <motion.g
@@ -180,9 +211,9 @@ export function HeroSketchAnimation() {
             prefersReduced
               ? { x: 216, y: 254 }
               : {
-                x: [64, 238, 64, 304, 64, 274, 84, 95, 110, 252, 110, 216, 64],
-                y: [94, 94, 124, 124, 148, 148, 216, 204, 210, 210, 254, 254, 94],
-              }
+                  x: [64, 238, 64, 304, 64, 274, 84, 95, 110, 252, 110, 216, 64],
+                  y: [94, 94, 124, 124, 148, 148, 216, 204, 210, 210, 254, 254, 94],
+                }
           }
           transition={{
             duration: 6.8,

@@ -116,6 +116,25 @@ describe('App shell & collapsible sidebar (Phase 2)', () => {
             }),
           );
         }
+        if (input.includes('/plan')) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                id: 'plan-demo',
+                session_id: 'demo-123',
+                version: 1,
+                approved_at: null,
+                created_at: '2026-12-31T14:00:00.000Z',
+                plan_json: {
+                  research_question: 'Demo question for testing?',
+                  scope_assumptions: [],
+                  sub_questions: [],
+                },
+              }),
+              { status: 200, headers: { 'Content-Type': 'application/json' } },
+            ),
+          );
+        }
         return Promise.resolve(
           new Response(
             JSON.stringify({

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, RefreshCw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, RefreshCw } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '@/api/client';
@@ -17,6 +17,7 @@ import {
   SkeletonText,
   Tabs,
 } from '@/components/ui';
+import { PlanReviewPanel } from '@/features/plan-review';
 import { EASE_OUT } from '@/lib/motion';
 import { SessionHeader } from './SessionHeader';
 
@@ -119,7 +120,7 @@ export function SessionPage({
         : null;
 
   return (
-    <PageContainer className="py-10 sm:py-12">
+    <PageContainer className="pt-16 pb-12 lg:pt-12">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/"
@@ -201,8 +202,23 @@ export function SessionPage({
                   Current stage: <span className="font-mono text-ink">{session.current_stage}</span>
                 </p>
               )}
+
+              <div className="mt-5 border-t border-border-subtle pt-4">
+                <Button
+                  variant={session.status === 'awaiting_approval' ? 'primary' : 'secondary'}
+                  size="sm"
+                  onClick={() => handleTabChange('plan')}
+                  rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
+                >
+                  {session.status === 'awaiting_approval'
+                    ? 'Review & approve research plan'
+                    : 'View research plan'}
+                </Button>
+              </div>
             </CardBody>
           </Card>
+        ) : activeTab === 'plan' ? (
+          <PlanReviewPanel sessionId={session.id} />
         ) : (
           <EmptyState
             title={`${sectionLabel ?? 'This section'} is queued for a later phase`}

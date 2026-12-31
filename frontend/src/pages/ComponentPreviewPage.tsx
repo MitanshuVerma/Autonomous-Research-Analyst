@@ -40,7 +40,7 @@ export function ComponentPreviewPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
 
   return (
-    <PageContainer className="py-10 sm:py-12">
+    <PageContainer className="pt-16 pb-12 lg:pt-12">
       <PageTitle>UI component primitives</PageTitle>
       <Prose className="mt-3">
         Reusable Phase 1 components using the exact backend enum values. Status indicators always
