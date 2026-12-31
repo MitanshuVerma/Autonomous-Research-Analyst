@@ -582,10 +582,95 @@
           }
         }
       }
+    },
+    "/api/v1/sessions/{session_id}/claims": {
+      "get": {
+        "tags": [
+          "claims"
+        ],
+        "summary": "Read Session Claims",
+        "description": "List extracted atomic claims and their linked passage IDs for one session.",
+        "operationId": "read_session_claims_api_v1_sessions__session_id__claims_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "aggregate_status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/AggregateClaimStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Aggregate Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ClaimResponse"
+                  },
+                  "title": "Response Read Session Claims Api V1 Sessions  Session Id  Claims Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AggregateClaimStatus": {
+        "type": "string",
+        "enum": [
+          "supported",
+          "contradicted",
+          "unsupported",
+          "disputed",
+          "needs_review"
+        ],
+        "title": "AggregateClaimStatus"
+      },
       "ApprovePlanRequest": {
         "properties": {
           "expected_version": {
@@ -627,6 +712,130 @@
         ],
         "title": "ApprovePlanResponse",
         "description": "Response returned when a research plan is approved."
+      },
+      "ClaimResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "sub_question_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sub Question Id"
+          },
+          "claim_text": {
+            "type": "string",
+            "title": "Claim Text"
+          },
+          "claim_type": {
+            "$ref": "#/components/schemas/ClaimType"
+          },
+          "aggregate_status": {
+            "$ref": "#/components/schemas/AggregateClaimStatus"
+          },
+          "qualifications": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Qualifications"
+          },
+          "verification_rationale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification Rationale"
+          },
+          "extraction_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extraction Model"
+          },
+          "extraction_prompt_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extraction Prompt Version"
+          },
+          "passage_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Passage Ids"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "session_id",
+          "sub_question_id",
+          "claim_text",
+          "claim_type",
+          "aggregate_status",
+          "qualifications",
+          "verification_rationale",
+          "extraction_model",
+          "extraction_prompt_version",
+          "passage_ids",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ClaimResponse",
+        "description": "Persisted claim representation returned by GET /api/v1/sessions/{id}/claims."
+      },
+      "ClaimType": {
+        "type": "string",
+        "enum": [
+          "finding",
+          "comparison",
+          "definition",
+          "limitation",
+          "implication",
+          "other"
+        ],
+        "title": "ClaimType"
       },
       "CreateSessionRequest": {
         "properties": {
