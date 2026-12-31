@@ -12,11 +12,21 @@
           "health"
         ],
         "summary": "Health Check",
-        "description": "Return service liveness metadata.",
+        "description": "Return API liveness along with PostgreSQL and pgvector readiness.\n\n- Returns 200 with status='ok' when database and pgvector are reachable.\n- Returns 200 with status='degraded' when DATABASE_URL is not configured yet.\n- Returns 503 when DATABASE_URL is configured but unreachable or pgvector is missing.",
         "operationId": "health_check_api_v1_health_get",
         "responses": {
           "200": {
             "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database is unavailable or pgvector extension is missing.",
             "content": {
               "application/json": {
                 "schema": {
@@ -54,6 +64,29 @@
             "type": "string",
             "format": "date-time",
             "title": "Timestamp"
+          },
+          "environment": {
+            "type": "string",
+            "title": "Environment"
+          },
+          "database": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unconfigured",
+              "unavailable"
+            ],
+            "title": "Database"
+          },
+          "pgvector": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "missing",
+              "unavailable",
+              "unknown"
+            ],
+            "title": "Pgvector"
           }
         },
         "type": "object",
@@ -61,7 +94,10 @@
           "status",
           "service",
           "version",
-          "timestamp"
+          "timestamp",
+          "environment",
+          "database",
+          "pgvector"
         ],
         "title": "HealthResponse",
         "description": "Health check response aligned with the shared frontend contract."
