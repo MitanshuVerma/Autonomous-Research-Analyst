@@ -1,5 +1,6 @@
 import type { ApprovePlanResponse, ResearchPlan, UpdatePlanRequest } from '@/types/plan';
 import type { CreateSessionRequest, ResearchSession } from '@/types/session';
+import type { SourcesResponse } from '@/types/source';
 import { ApiError } from './client';
 
 const MOCK_SESSIONS_STORAGE_KEY = 'veritas.mock.sessions.v1';
@@ -226,4 +227,108 @@ export async function mockApprovePlan(sessionId: string): Promise<ApprovePlanRes
   }
 
   return { plan: approvedPlan, session_status: 'searching' };
+}
+
+export async function mockGetSources(sessionId: string): Promise<SourcesResponse> {
+  const now = new Date().toISOString();
+  return {
+    total_count: 3,
+    search_runs: [
+      {
+        id: `sr-${sessionId}-1`,
+        sub_question_id: 'sq_01',
+        provider: 'arxiv',
+        query: 'RAG vs fine-tuning dynamic knowledge update',
+        round_number: 0,
+        status: 'completed',
+        result_count: 2,
+        error_code: null,
+      },
+      {
+        id: `sr-${sessionId}-2`,
+        sub_question_id: 'sq_02',
+        provider: 'semantic_scholar',
+        query: 'RAG hallucination grounding evaluation',
+        round_number: 0,
+        status: 'rate_limited',
+        result_count: null,
+        error_code: 'RATE_LIMIT',
+        error_message: 'Semantic Scholar rate limit reached (mock partial failure example).',
+      },
+      {
+        id: `sr-${sessionId}-3`,
+        sub_question_id: 'sq_03',
+        provider: 'web',
+        query: 'enterprise RAG vs fine-tuning latency cost',
+        round_number: 0,
+        status: 'completed',
+        result_count: 1,
+        error_code: null,
+      },
+    ],
+    sources: [
+      {
+        id: `src-${sessionId}-1`,
+        session_id: sessionId,
+        title: 'Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks',
+        authors: ['Patrick Lewis', 'Ethan Perez', 'Aleksandra Piktus', 'et al.'],
+        abstract:
+          'We explore a general-purpose fine-tuning recipe for retrieval-augmented generation (RAG) models that combine pre-trained parametric and non-parametric memory for language generation.',
+        publication_date: '2020-05-22',
+        venue: 'NeurIPS',
+        doi: '10.48550/arXiv.2005.11401',
+        arxiv_id: '2005.11401',
+        semantic_scholar_id: null,
+        canonical_url: 'https://arxiv.org/abs/2005.11401',
+        source_type: 'paper',
+        access_status: 'full_text_accessible',
+        providers: ['arxiv', 'semantic_scholar'],
+        sub_question_ids: ['sq_01', 'sq_02'],
+        deduplicated_count: 2,
+        passage_count: 4,
+        created_at: now,
+      },
+      {
+        id: `src-${sessionId}-2`,
+        session_id: sessionId,
+        title: 'Fine-Tuning or Retrieval? Comparing Knowledge Injection in LLMs',
+        authors: ['Oded Ovadia', 'Menachem Brief', 'Moshik Mishaeli', 'Oren Elisha'],
+        abstract:
+          'This study compares unsupervised fine-tuning and retrieval-augmented generation on knowledge-intensive tasks across both existing and newly introduced knowledge.',
+        publication_date: '2024-01-08',
+        venue: 'arXiv preprint',
+        doi: null,
+        arxiv_id: '2312.05934',
+        semantic_scholar_id: null,
+        canonical_url: 'https://arxiv.org/abs/2312.05934',
+        source_type: 'preprint',
+        access_status: 'abstract_only',
+        providers: ['arxiv'],
+        sub_question_ids: ['sq_01'],
+        deduplicated_count: 1,
+        passage_count: 1,
+        created_at: now,
+      },
+      {
+        id: `src-${sessionId}-3`,
+        session_id: sessionId,
+        title: 'Production Evaluation Notes: Cost & Latency Trade-offs in Enterprise QA',
+        authors: [],
+        abstract: null,
+        publication_date: null,
+        venue: 'Technical documentation',
+        doi: null,
+        arxiv_id: null,
+        semantic_scholar_id: null,
+        canonical_url: 'https://example.org/enterprise-rag-notes',
+        source_type: 'webpage',
+        access_status: 'metadata_only',
+        providers: ['web'],
+        sub_question_ids: ['sq_03'],
+        deduplicated_count: 1,
+        passage_count: 0,
+        created_at: now,
+      },
+    ],
+  };
 }

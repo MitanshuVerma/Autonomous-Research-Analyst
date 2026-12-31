@@ -18,6 +18,7 @@ import {
   Tabs,
 } from '@/components/ui';
 import { PlanReviewPanel } from '@/features/plan-review';
+import { SourcesPanel } from '@/features/sources';
 import { EASE_OUT } from '@/lib/motion';
 import { SessionHeader } from './SessionHeader';
 
@@ -219,6 +220,8 @@ export function SessionPage({
           </Card>
         ) : activeTab === 'plan' ? (
           <PlanReviewPanel sessionId={session.id} />
+        ) : activeTab === 'sources' ? (
+          <SourcesPanel sessionId={session.id} />
         ) : (
           <EmptyState
             title={`${sectionLabel ?? 'This section'} is queued for a later phase`}
