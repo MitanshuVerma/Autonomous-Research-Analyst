@@ -1,5 +1,7 @@
+import { motion } from 'motion/react';
 import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { EASE_OUT, SPRING_TAB } from '@/lib/motion';
 
 export interface TabItem {
   id: string;
@@ -22,6 +24,7 @@ export function Tabs({
   className?: string;
 }) {
   const baseId = useId();
+  const indicatorId = `tab-indicator-${baseId}`;
   const buttonRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -81,10 +84,8 @@ export function Tabs({
             onClick={() => onChange(item.id)}
             onKeyDown={(event) => handleKeyDown(event, index)}
             className={cn(
-              'relative -mb-px inline-flex min-h-10 cursor-pointer items-center gap-2 border-b-2 px-3 py-2 text-sm whitespace-nowrap transition-colors duration-150',
-              isActive
-                ? 'border-accent font-medium text-ink'
-                : 'border-transparent text-ink-secondary hover:border-border-strong hover:text-ink',
+              'relative inline-flex min-h-10 cursor-pointer items-center gap-2 px-3 py-2 text-sm whitespace-nowrap transition-colors duration-150',
+              isActive ? 'font-medium text-ink' : 'text-ink-secondary hover:text-ink',
               'disabled:cursor-not-allowed disabled:opacity-50',
             )}
           >
@@ -92,12 +93,20 @@ export function Tabs({
             {typeof item.count === 'number' && (
               <span
                 className={cn(
-                  'rounded-full px-1.5 py-0.5 text-[11px] font-medium tabular-nums',
+                  'rounded-[3px] px-1.5 py-0.5 text-[11px] font-medium tabular-nums transition-colors duration-150',
                   isActive ? 'bg-accent-soft text-accent' : 'bg-surface-muted text-ink-muted',
                 )}
               >
                 {item.count}
               </span>
+            )}
+            {isActive && (
+              <motion.span
+                layoutId={indicatorId}
+                transition={SPRING_TAB}
+                aria-hidden="true"
+                className="pointer-events-none absolute right-1 bottom-0 left-1 h-[2px] bg-accent"
+              />
             )}
           </button>
         );
@@ -117,8 +126,14 @@ export function TabPanel({
 }) {
   if (!active) return null;
   return (
-    <div role="tabpanel" className={cn('pt-5', className)}>
+    <motion.div
+      role="tabpanel"
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22, ease: EASE_OUT }}
+      className={cn('pt-5', className)}
+    >
       {children}
-    </div>
+    </motion.div>
   );
 }

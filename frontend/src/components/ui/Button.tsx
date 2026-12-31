@@ -14,14 +14,13 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary:
-    'border border-accent bg-accent text-white hover:border-accent-hover hover:bg-accent-hover',
+  primary: 'border border-white/25 bg-accent text-accent-ink font-semibold hover:bg-white',
   secondary:
-    'border border-border-strong bg-surface text-ink hover:bg-surface-muted hover:border-ink-muted',
+    'border border-border-strong bg-surface-elevated text-ink hover:bg-[#1a1f29] hover:border-white/25',
   ghost:
     'border border-transparent bg-transparent text-ink-secondary hover:bg-surface-muted hover:text-ink',
   danger:
-    'border border-contradicted-border bg-contradicted-bg text-contradicted hover:bg-[#f6dddb]',
+    'border border-contradicted-border bg-contradicted-bg text-contradicted hover:bg-[rgba(239,68,68,0.18)]',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -50,9 +49,9 @@ export function Button({
       disabled={isDisabled}
       aria-busy={isLoading || undefined}
       className={cn(
-        'inline-flex cursor-pointer items-center justify-center rounded-[4px] font-medium whitespace-nowrap select-none',
+        'group inline-flex cursor-pointer items-center justify-center rounded-[4px] font-medium whitespace-nowrap select-none',
         'transition-[background-color,border-color,color,transform] duration-150 ease-[var(--ease-out)]',
-        'active:scale-[0.97] disabled:pointer-events-none disabled:opacity-55',
+        'active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45',
         variantClasses[variant],
         sizeClasses[size],
         className,
@@ -66,7 +65,9 @@ export function Button({
       )}
       <span>{children}</span>
       {!isLoading && rightIcon && (
-        <span className="inline-flex shrink-0 items-center">{rightIcon}</span>
+        <span className="inline-flex shrink-0 items-center transition-transform duration-150 ease-[var(--ease-out)] group-hover:translate-x-0.5">
+          {rightIcon}
+        </span>
       )}
     </button>
   );

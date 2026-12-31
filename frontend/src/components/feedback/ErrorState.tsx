@@ -27,7 +27,7 @@ export function ErrorState({
         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-contradicted" aria-hidden="true" />
         <div>
           <p className="text-sm font-medium text-contradicted">{title}</p>
-          <p className="mt-1 text-sm leading-relaxed text-[#6b201b]">{message}</p>
+          <p className="mt-1 text-sm leading-relaxed text-[#fca5a5]">{message}</p>
         </div>
       </div>
       {onRetry && (

@@ -36,14 +36,14 @@ export function ConnectionBanner() {
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs sm:px-6">
         <div className="flex items-center gap-2">
           <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>{message}</span>
+          <span className="text-[#fca5a5]">{message}</span>
         </div>
         <Button
           variant="ghost"
           size="sm"
           onClick={() => void healthQuery.refetch()}
           isLoading={healthQuery.isFetching}
-          className="min-h-7 px-2 text-xs text-contradicted hover:bg-[#f4d7d4] hover:text-contradicted"
+          className="min-h-7 px-2 text-xs text-contradicted hover:bg-[rgba(239,68,68,0.18)] hover:text-[#fecaca]"
         >
           Retry
         </Button>

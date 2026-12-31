@@ -1,5 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { recordRecentSession } from '@/features/research-home/recentSessions';
+import { DEFAULT_SCOPE_CONFIG } from '@/types/session';
 import { AppProviders } from './providers';
 import { createQueryClient } from './queryClient';
 import { AppRouter } from './router';
@@ -14,12 +16,16 @@ function renderApp(initialPath = '/') {
   );
 }
 
-describe('App shell (Phase 1)', () => {
+describe('App shell & collapsible sidebar (Phase 2)', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('renders shell header, skip link, and shows backend ok status', async () => {
+  it('renders collapsible sidebar, research home, and API ready status', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue(
@@ -36,25 +42,49 @@ describe('App shell (Phase 1)', () => {
     renderApp('/');
 
     expect(screen.getByRole('link', { name: 'Skip to main content' })).toBeInTheDocument();
-    expect(screen.getByText('Veritas Research')).toBeInTheDocument();
+    expect(screen.getByRole('complementary', { name: 'Research sidebar' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Research question')).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByText(/Status: ok/i)).toBeInTheDocument();
+      expect(screen.getByText('API ready')).toBeInTheDocument();
     });
-    expect(screen.getByText('API ready')).toBeInTheDocument();
   });
 
-  it('shows unavailable backend state and banner when health check fails', async () => {
+  it('shows bookmarked past researches in sidebar and supports collapsing to icon rail', async () => {
+    recordRecentSession({
+      id: 'sess-prev-1',
+      research_question: 'RAG vs fine-tuning enterprise QA',
+      created_at: '2026-12-30T10:00:00.000Z',
+    });
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ status: 'ok' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      ),
+    );
+
+    renderApp('/');
+
+    expect(screen.getByText('RAG vs fine-tuning enterprise QA')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close sidebar' }));
+    expect(screen.getByRole('button', { name: 'Open sidebar' })).toBeInTheDocument();
+  });
+
+  it('shows API offline badge when health check fails', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
 
     renderApp('/');
 
     await waitFor(() => {
-      expect(screen.getByText('Backend unavailable')).toBeInTheDocument();
+      expect(screen.getByText(/API offline/i)).toBeInTheDocument();
     });
-    expect(screen.getByText('API offline')).toBeInTheDocument();
   });
 
-  it('renders design system preview route and toggles mobile navigation', async () => {
+  it('renders design system preview route and opens mobile sidebar drawer', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue(
@@ -68,27 +98,48 @@ describe('App shell (Phase 1)', () => {
     renderApp('/design-system');
 
     expect(screen.getByRole('heading', { name: 'UI component primitives' })).toBeInTheDocument();
-
-    const menuButton = screen.getByRole('button', { name: 'Open navigation menu' });
-    fireEvent.click(menuButton);
-    expect(screen.getByRole('navigation', { name: 'Mobile navigation' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Open navigation menu' }));
+    expect(
+      screen.getByRole('complementary', { name: 'Mobile research sidebar' }),
+    ).toBeInTheDocument();
   });
 
-  it('renders session route shell with tabs', async () => {
+  it('renders session route shell with active plan tab', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue(
-        new Response(JSON.stringify({ status: 'ok' }), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        }),
-      ),
+      vi.fn().mockImplementation((input: string) => {
+        if (input.includes('/api/v1/health')) {
+          return Promise.resolve(
+            new Response(JSON.stringify({ status: 'ok' }), {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+            }),
+          );
+        }
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              id: 'demo-123',
+              research_question: 'Demo question for testing?',
+              status: 'awaiting_approval',
+              scope_config: DEFAULT_SCOPE_CONFIG,
+              current_stage: 'plan_ready',
+              error_summary: null,
+              created_at: '2026-12-31T14:00:00.000Z',
+              updated_at: '2026-12-31T14:00:00.000Z',
+              completed_at: null,
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          ),
+        );
+      }),
     );
 
     renderApp('/sessions/demo-123/plan');
 
-    expect(screen.getByRole('heading', { name: 'Research Session' })).toBeInTheDocument();
-    expect(screen.getByText('demo-123')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Demo question for testing?' }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Plan review' })).toHaveAttribute(
       'aria-selected',
       'true',

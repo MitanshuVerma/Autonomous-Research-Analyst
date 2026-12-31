@@ -6,41 +6,43 @@
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Surfaces & Ink (Archival Editorial Workbench) */
-  --color-paper: #f8f7f4;
-  --color-surface: #ffffff;
-  --color-surface-muted: #f1efea;
-  --color-border-subtle: #e2dfd7;
-  --color-border-strong: #cfcac0;
-  --color-ink: #171715;
-  --color-ink-secondary: #57544d;
-  --color-ink-muted: #6c6860;
+  /* Deep Obsidian Base Surfaces */
+  --color-paper: #050608;
+  --color-surface: #0b0d12;
+  --color-surface-elevated: #10131a;
+  --color-surface-muted: #131720;
+  --color-border-subtle: rgba(255, 255, 255, 0.09);
+  --color-border-strong: rgba(255, 255, 255, 0.17);
+  --color-ink: #f4f6f9;
+  --color-ink-secondary: #adb6c4;
+  --color-ink-muted: #7a8494;
 
-  /* Primary Brand Accent (Prussian Slate Blue — no violet/purple) */
-  --color-accent: #1d3b53;
-  --color-accent-hover: #152d40;
-  --color-accent-soft: #edf3f7;
+  /* Primary Monochrome Accent (sharp, architectural) */
+  --color-accent: #f4f6f9;
+  --color-accent-hover: #ffffff;
+  --color-accent-ink: #050608;
+  --color-accent-soft: rgba(255, 255, 255, 0.1);
 
-  /* Semantic Evidence Statuses (always paired with icon + text in UI) */
-  --color-supported: #15623e;
-  --color-supported-bg: #ebf5ef;
-  --color-supported-border: #b7dcc6;
+  /* Semantic Evidence Statuses (strictly for verification meaning; icon + text + color) */
+  --color-supported: #4ade80;
+  --color-supported-bg: rgba(34, 197, 94, 0.12);
+  --color-supported-border: rgba(74, 222, 128, 0.3);
 
-  --color-contradicted: #962a24;
-  --color-contradicted-bg: #fbeceb;
-  --color-contradicted-border: #ebc2bf;
+  --color-contradicted: #f87171;
+  --color-contradicted-bg: rgba(239, 68, 68, 0.12);
+  --color-contradicted-border: rgba(248, 113, 113, 0.3);
 
-  --color-disputed: #8c520a;
-  --color-disputed-bg: #fdf4e6;
-  --color-disputed-border: #ebd2a7;
+  --color-disputed: #fbbf24;
+  --color-disputed-bg: rgba(245, 158, 11, 0.12);
+  --color-disputed-border: rgba(251, 191, 36, 0.3);
 
-  --color-unsupported: #4f4d47;
-  --color-unsupported-bg: #f1efea;
-  --color-unsupported-border: #d5d1c8;
+  --color-unsupported: #b4bcc8;
+  --color-unsupported-bg: rgba(148, 163, 184, 0.1);
+  --color-unsupported-border: rgba(148, 163, 184, 0.24);
 
-  --color-review: #244e6b;
-  --color-review-bg: #edf3f7;
-  --color-review-border: #c0d4e2;
+  --color-review: #7dd3fc;
+  --color-review-bg: rgba(56, 189, 248, 0.12);
+  --color-review-border: rgba(125, 211, 252, 0.28);
 }
 
 :root {
@@ -48,11 +50,11 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-  color-scheme: light;
+  color-scheme: dark;
   font-family: var(--font-sans);
   background-color: var(--color-paper);
   color: var(--color-ink);
-  caret-color: var(--color-accent);
+  caret-color: #f4f6f9;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -62,12 +64,72 @@ body {
   min-height: 100vh;
   background-color: var(--color-paper);
   color: var(--color-ink);
+  overflow-x: hidden;
 }
 
-/* Theme browser surfaces from the archival palette */
+/* Soft contrast veil directly behind left-aligned copy over moving Antigravity artwork */
+.veritas-copy-shade {
+  position: relative;
+}
+
+.veritas-copy-shade::before {
+  content: '';
+  position: absolute;
+  inset: -28px -40px -24px -32px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 72% 68% at 30% 45%,
+    rgba(5, 6, 8, 0.82) 10%,
+    rgba(5, 6, 8, 0.45) 50%,
+    transparent 85%
+  );
+}
+
+/* Crystal-clear translucent glass sidebar refracting live WebGL Antigravity capsules */
+.veritas-glass-sidebar {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(10, 14, 22, 0.14) 50%,
+    rgba(6, 8, 14, 0.18) 100%
+  );
+  backdrop-filter: blur(3px) saturate(140%);
+  -webkit-backdrop-filter: blur(3px) saturate(140%);
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset -1px 0 0 rgba(255, 255, 255, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Matching translucent glass header/footer bars */
+.veritas-glass-bar {
+  background: rgba(6, 8, 14, 0.14);
+  backdrop-filter: blur(4px) saturate(135%);
+  -webkit-backdrop-filter: blur(4px) saturate(135%);
+}
+
+/* Frosted elevated workspace composer surface */
+.veritas-glass-card {
+  background: rgba(11, 13, 18, 0.72);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 24px 60px -30px rgba(0, 0, 0, 0.85);
+}
+
+/* Subtle top specular edge for elevated cards on inner pages */
+.veritas-card-surface {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 18px 46px -28px rgba(0, 0, 0, 0.9);
+}
+
 ::selection {
-  background-color: #d6e4ef;
-  color: var(--color-ink);
+  background-color: rgba(56, 189, 248, 0.3);
+  color: #ffffff;
 }
 
 a {
@@ -75,13 +137,11 @@ a {
   text-decoration-thickness: 1px;
 }
 
-/* Tactile focus ring for keyboard navigation */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid rgba(244, 246, 249, 0.85);
   outline-offset: 2px;
 }
 
-/* Subtle custom scrollbars */
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
@@ -92,41 +152,20 @@ a {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cfc9bd;
+  background: rgba(255, 255, 255, 0.16);
   border: 2px solid var(--color-paper);
-  border-radius: 9999px;
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #b5ae9f;
+  background: rgba(255, 255, 255, 0.28);
 }
 
-/* Subtle dialog entrance/exit with CSS transitions */
-.veritas-dialog-backdrop {
-  opacity: 1;
-  transition: opacity 180ms var(--ease-out);
+input[type='date']::-webkit-calendar-picker-indicator {
+  filter: invert(0.85);
+  cursor: pointer;
 }
 
-.veritas-dialog-panel {
-  opacity: 1;
-  transform: scale(1) translateY(0);
-  transition:
-    opacity 200ms var(--ease-out),
-    transform 200ms var(--ease-out);
-}
-
-@starting-style {
-  .veritas-dialog-backdrop {
-    opacity: 0;
-  }
-
-  .veritas-dialog-panel {
-    opacity: 0;
-    transform: scale(0.96) translateY(6px);
-  }
-}
-
-/* Skip link */
 .skip-link {
   position: fixed;
   top: 0.75rem;
@@ -135,10 +174,10 @@ a {
   transform: translateY(-200%);
   border-radius: 0.25rem;
   background-color: var(--color-accent);
-  color: #ffffff;
+  color: var(--color-accent-ink);
   padding: 0.5rem 0.875rem;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
   transition: transform 140ms var(--ease-out);
 }
 
@@ -146,22 +185,37 @@ a {
   transform: translateY(0);
 }
 
-/* Calm skeleton shimmer */
-@keyframes veritas-pulse {
-  0%,
-  100% {
-    opacity: 1;
+@keyframes veritas-shimmer {
+  0% {
+    background-position: -200% 0;
   }
-  50% {
-    opacity: 0.55;
+  100% {
+    background-position: 200% 0;
   }
 }
 
 .veritas-skeleton {
-  animation: veritas-pulse 1.5s ease-in-out infinite;
+  background: linear-gradient(90deg, #11141b 25%, #1d222e 50%, #11141b 75%);
+  background-size: 200% 100%;
+  animation: veritas-shimmer 1.8s ease-in-out infinite;
 }
 
-/* Honor reduced motion globally */
+@keyframes veritas-beacon {
+  0%,
+  100% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.3;
+    transform: scale(1.6);
+  }
+}
+
+.veritas-beacon {
+  animation: veritas-beacon 2.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

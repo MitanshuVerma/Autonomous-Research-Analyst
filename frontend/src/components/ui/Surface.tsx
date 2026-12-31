@@ -8,7 +8,10 @@ export function Card({
 }: HTMLAttributes<HTMLDivElement> & { children: ReactNode }) {
   return (
     <div
-      className={cn('rounded-[6px] border border-border-subtle bg-surface', className)}
+      className={cn(
+        'veritas-card-surface rounded-[8px] border border-border-subtle bg-surface',
+        className,
+      )}
       {...props}
     >
       {children}

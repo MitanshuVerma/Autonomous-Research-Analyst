@@ -1,184 +1,133 @@
-import { CheckCircle2, CircleAlert, Loader2, Menu, X } from 'lucide-react';
+import { PanelLeft } from 'lucide-react';
 import { useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
-import { isMockApiEnabled } from '@/api/config';
-import { useHealthQuery } from '@/api/useHealthQuery';
-import { ConnectionBanner } from '@/components/feedback/ConnectionBanner';
+import { Link, Outlet, useLocation } from 'react-router-dom';
+import { Galaxy } from '@/components/reactbits';
 import { cn } from '@/lib/cn';
+import { Sidebar } from './Sidebar';
 
-const navItems = [
-  { to: '/', label: 'Research home', end: true },
-  { to: '/design-system', label: 'UI components', end: false },
-];
+const SIDEBAR_STORAGE_KEY = 'veritas.sidebar.open';
 
-function BackendStatusIndicator() {
-  const mockMode = isMockApiEnabled();
-  const healthQuery = useHealthQuery();
-
-  if (mockMode) {
-    return (
-      <span className="inline-flex items-center gap-1.5 rounded-[3px] border border-disputed-border bg-disputed-bg px-2 py-0.5 text-xs font-medium text-disputed">
-        Mock API
-      </span>
-    );
+function readInitialSidebarOpen(): boolean {
+  try {
+    const stored = window.localStorage.getItem(SIDEBAR_STORAGE_KEY);
+    if (stored === 'false') return false;
+    return true;
+  } catch {
+    return true;
   }
+}
 
-  if (healthQuery.isPending) {
-    return (
-      <span className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
-        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-        <span>Connecting</span>
-      </span>
-    );
-  }
-
-  if (healthQuery.isError) {
-    return (
-      <span className="inline-flex items-center gap-1.5 rounded-[3px] border border-contradicted-border bg-contradicted-bg px-2 py-0.5 text-xs font-medium text-contradicted">
-        <CircleAlert className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>API offline</span>
-      </span>
-    );
-  }
-
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-[3px] border border-supported-border bg-supported-bg px-2 py-0.5 text-xs font-medium text-supported">
-      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-      <span>API ready</span>
-    </span>
-  );
+export interface AppShellOutletContext {
+  sidebarOpen: boolean;
+  setHeroSettled: (settled: boolean) => void;
 }
 
 export function AppShell() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const location = useLocation();
+  const isHomeRoute = location.pathname === '/';
+
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => readInitialSidebarOpen());
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [heroSettled, setHeroSettled] = useState(false);
+
+  const hideStaticBrand = isHomeRoute && !heroSettled;
+
+  const toggleSidebar = () => {
+    setSidebarOpen((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
+      } catch {
+        // Ignore storage errors.
+      }
+      return next;
+    });
+  };
 
   return (
-    <div className="flex min-h-screen flex-col bg-paper text-ink">
+    <div className="relative isolate flex min-h-screen w-full overflow-x-clip bg-paper text-ink">
+      {/* Continuous WebGL Galaxy starfield behind the translucent glass sidebar & full page */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <Galaxy
+          focal={[0.62, 0.45]}
+          density={1.1}
+          starSpeed={0.35}
+          speed={0.55}
+          glowIntensity={0.32}
+          saturation={0.28}
+          twinkleIntensity={0.42}
+          flareIntensity={0.3}
+          rotationSpeed={0.04}
+          mouseInteraction
+          mouseRepulsion
+          repulsionStrength={1.6}
+          clickWarp
+          starColors={['#F8FAFC', '#CBD5E1', '#93C5FD', '#38BDF8']}
+          backgroundColor="#050608"
+          transparent={false}
+          opacity={0.92}
+        />
+      </div>
+
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-border-subtle bg-surface/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex items-center gap-6">
+      <Sidebar
+        open={sidebarOpen}
+        onToggle={toggleSidebar}
+        mobileOpen={mobileSidebarOpen}
+        onCloseMobile={() => setMobileSidebarOpen(false)}
+        hideBrand={hideStaticBrand}
+      />
+
+      <div className="relative z-10 flex w-full min-w-0 flex-1 flex-col">
+        {/* Floating minimal top-left controls (no full-width horizontal header bar) */}
+        <div className="pointer-events-none fixed top-3.5 left-4 z-30 flex items-center gap-3 lg:left-[72px]">
+          <button
+            type="button"
+            onClick={() => setMobileSidebarOpen(true)}
+            aria-expanded={mobileSidebarOpen}
+            aria-label="Open navigation menu"
+            className="pointer-events-auto inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border border-white/15 bg-paper/40 text-ink backdrop-blur-md transition-colors duration-150 hover:bg-white/[0.1] lg:hidden"
+          >
+            <PanelLeft className="h-4 w-4" aria-hidden="true" />
+          </button>
+
+          {!sidebarOpen && (
             <Link
               to="/"
-              className="flex items-center gap-2 font-serif text-lg font-semibold tracking-[-0.015em] text-ink no-underline"
-            >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 20 20"
-                fill="none"
-                aria-hidden="true"
-                className="shrink-0 text-accent"
-              >
-                <rect
-                  x="2"
-                  y="2.5"
-                  width="16"
-                  height="15"
-                  rx="2"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                />
-                <path
-                  d="M5.5 7h9M5.5 10.5h6M5.5 14h4"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-                <circle cx="14.5" cy="13.5" r="2" fill="currentColor" />
-              </svg>
-              <span>Veritas Research</span>
-            </Link>
-
-            <nav aria-label="Primary navigation" className="hidden items-center gap-1 sm:flex">
-              {navItems.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) =>
-                    cn(
-                      'rounded-[4px] px-2.5 py-1.5 text-sm no-underline transition-colors duration-150',
-                      isActive
-                        ? 'bg-surface-muted font-medium text-ink'
-                        : 'text-ink-secondary hover:bg-surface-muted/70 hover:text-ink',
-                    )
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ))}
-            </nav>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <BackendStatusIndicator />
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
-              aria-expanded={mobileMenuOpen}
-              aria-controls="mobile-nav"
-              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[4px] border border-border-subtle text-ink hover:bg-surface-muted sm:hidden"
-            >
-              {mobileMenuOpen ? (
-                <X className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Menu className="h-4 w-4" aria-hidden="true" />
+              className={cn(
+                'pointer-events-auto hidden font-serif text-base font-medium tracking-[-0.01em] text-ink no-underline transition-opacity duration-150 lg:inline',
+                hideStaticBrand ? 'pointer-events-none opacity-0' : 'opacity-100',
               )}
-            </button>
-          </div>
+            >
+              Veritas Research
+            </Link>
+          )}
+
+          <Link
+            to="/"
+            className={cn(
+              'pointer-events-auto font-serif text-base font-medium tracking-[-0.01em] text-ink no-underline transition-opacity duration-150 lg:hidden',
+              hideStaticBrand ? 'pointer-events-none opacity-0' : 'opacity-100',
+            )}
+          >
+            Veritas Research
+          </Link>
         </div>
 
-        {mobileMenuOpen && (
-          <nav
-            id="mobile-nav"
-            aria-label="Mobile navigation"
-            className="border-t border-border-subtle bg-surface px-4 py-2 sm:hidden"
-          >
-            <div className="flex flex-col gap-1">
-              {navItems.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={({ isActive }) =>
-                    cn(
-                      'flex min-h-11 items-center rounded-[4px] px-3 text-sm no-underline',
-                      isActive
-                        ? 'bg-surface-muted font-medium text-ink'
-                        : 'text-ink-secondary hover:bg-surface-muted/70 hover:text-ink',
-                    )
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ))}
-            </div>
-          </nav>
-        )}
-      </header>
+        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 outline-none">
+          <Outlet context={{ sidebarOpen, setHeroSettled } satisfies AppShellOutletContext} />
+        </main>
 
-      <ConnectionBanner />
-
-      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
-        <Outlet />
-      </main>
-
-      <footer className="border-t border-border-subtle bg-surface/60">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs leading-relaxed text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>
+        <footer className="relative z-10 px-4 py-4 text-center sm:px-6">
+          <p className="text-xs leading-relaxed text-ink-muted">
             Veritas Research evaluates whether collected source passages support a claim. It does
             not guarantee universal truth or complete literature coverage.
           </p>
-          <p className="shrink-0 font-mono text-[11px]">Cosmo Hacks 2026</p>
-        </div>
-      </footer>
+        </footer>
+      </div>
     </div>
   );
 }

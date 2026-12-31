@@ -51,7 +51,7 @@ export function FieldError({
 }
 
 const controlBase =
-  'w-full rounded-[4px] border bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted transition-[border-color,box-shadow] duration-150 ease-[var(--ease-out)] focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-0 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-ink-muted';
+  'w-full rounded-[6px] border bg-surface-muted px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted transition-[border-color,background-color,box-shadow] duration-150 ease-[var(--ease-out)] focus-visible:border-accent focus-visible:bg-[#191e28] focus-visible:outline-2 focus-visible:outline-accent/50 focus-visible:outline-offset-0 disabled:cursor-not-allowed disabled:opacity-55';
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   hasError?: boolean;
@@ -64,7 +64,7 @@ export function Input({ hasError = false, className, ...props }: InputProps) {
       className={cn(
         controlBase,
         'min-h-10',
-        hasError ? 'border-contradicted' : 'border-border-strong hover:border-ink-muted',
+        hasError ? 'border-contradicted' : 'border-border-strong hover:border-[#465063]',
         className,
       )}
       {...props}
@@ -82,8 +82,8 @@ export function Textarea({ hasError = false, className, ...props }: TextareaProp
       aria-invalid={hasError || undefined}
       className={cn(
         controlBase,
-        'min-h-24 resize-y leading-relaxed',
-        hasError ? 'border-contradicted' : 'border-border-strong hover:border-ink-muted',
+        'min-h-28 resize-y leading-relaxed',
+        hasError ? 'border-contradicted' : 'border-border-strong hover:border-[#465063]',
         className,
       )}
       {...props}
