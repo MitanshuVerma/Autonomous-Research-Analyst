@@ -14,14 +14,14 @@
   --color-border-strong: #cfcac0;
   --color-ink: #171715;
   --color-ink-secondary: #57544d;
-  --color-ink-muted: #76726a;
+  --color-ink-muted: #6c6860;
 
   /* Primary Brand Accent (Prussian Slate Blue — no violet/purple) */
   --color-accent: #1d3b53;
   --color-accent-hover: #152d40;
   --color-accent-soft: #edf3f7;
 
-  /* Semantic Evidence Statuses (paired with text + icon in UI) */
+  /* Semantic Evidence Statuses (always paired with icon + text in UI) */
   --color-supported: #15623e;
   --color-supported-bg: #ebf5ef;
   --color-supported-border: #b7dcc6;
@@ -52,6 +52,7 @@
   font-family: var(--font-sans);
   background-color: var(--color-paper);
   color: var(--color-ink);
+  caret-color: var(--color-accent);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -63,10 +64,101 @@ body {
   color: var(--color-ink);
 }
 
+/* Theme browser surfaces from the archival palette */
+::selection {
+  background-color: #d6e4ef;
+  color: var(--color-ink);
+}
+
+a {
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
 /* Tactile focus ring for keyboard navigation */
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-paper);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cfc9bd;
+  border: 2px solid var(--color-paper);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #b5ae9f;
+}
+
+/* Subtle dialog entrance/exit with CSS transitions */
+.veritas-dialog-backdrop {
+  opacity: 1;
+  transition: opacity 180ms var(--ease-out);
+}
+
+.veritas-dialog-panel {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+
+@starting-style {
+  .veritas-dialog-backdrop {
+    opacity: 0;
+  }
+
+  .veritas-dialog-panel {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+}
+
+/* Skip link */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 60;
+  transform: translateY(-200%);
+  border-radius: 0.25rem;
+  background-color: var(--color-accent);
+  color: #ffffff;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: transform 140ms var(--ease-out);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* Calm skeleton shimmer */
+@keyframes veritas-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.veritas-skeleton {
+  animation: veritas-pulse 1.5s ease-in-out infinite;
 }
 
 /* Honor reduced motion globally */
