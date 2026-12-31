@@ -8,7 +8,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.enums import SourceAccessStatus, SourceType
 from app.db.session import get_db_session
 from app.schemas.common import ErrorResponse
-from app.schemas.source import SourceResponse
+from app.schemas.source import PassageResponse, SourceResponse
+from app.services.retrieval import list_source_passages
 from app.services.search import extract_provider_names, list_session_sources
 
 router = APIRouter(prefix="/sessions/{session_id}", tags=["sources"])
@@ -58,3 +59,21 @@ async def read_session_sources(
         )
         for src in sources
     ]
+
+
+@router.get(
+    "/sources/{source_id}/passages",
+    response_model=list[PassageResponse],
+    responses={
+        status.HTTP_404_NOT_FOUND: {"model": ErrorResponse},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ErrorResponse},
+    },
+)
+async def read_source_passages(
+    session_id: UUID,
+    source_id: UUID,
+    db: AsyncSession = Depends(get_db_session),
+) -> list[PassageResponse]:
+    """Retrieve exact stored passages and locators for one session-scoped source."""
+    passages = await list_source_passages(db, session_id=session_id, source_id=source_id)
+    return [PassageResponse.model_validate(passage) for passage in passages]

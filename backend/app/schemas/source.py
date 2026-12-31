@@ -6,7 +6,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
-from app.core.enums import SearchRunStatus, SourceAccessStatus, SourceType
+from app.core.enums import PassageType, SearchRunStatus, SourceAccessStatus, SourceType
 
 
 class SourceResponse(BaseModel):
@@ -52,3 +52,24 @@ class SearchRunResponse(BaseModel):
     error_summary: str | None
     started_at: datetime | None
     completed_at: datetime | None
+
+
+class PassageResponse(BaseModel):
+    """Exact stored source passage and locator metadata for evidence inspection."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    session_id: UUID
+    source_id: UUID
+    passage_type: PassageType
+    text: str
+    page_number: int | None
+    section_title: str | None
+    paragraph_index: int | None
+    start_offset: int | None
+    end_offset: int | None
+    content_hash: str | None
+    embedding_model: str | None
+    embedding_dimension: int | None
+    created_at: datetime

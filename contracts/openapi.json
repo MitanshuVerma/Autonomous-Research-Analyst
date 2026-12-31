@@ -514,6 +514,74 @@
           }
         }
       }
+    },
+    "/api/v1/sessions/{session_id}/sources/{source_id}/passages": {
+      "get": {
+        "tags": [
+          "sources"
+        ],
+        "summary": "Read Source Passages",
+        "description": "Retrieve exact stored passages and locators for one session-scoped source.",
+        "operationId": "read_source_passages_api_v1_sessions__session_id__sources__source_id__passages_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Source Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PassageResponse"
+                  },
+                  "title": "Response Read Source Passages Api V1 Sessions  Session Id  Sources  Source Id  Passages Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -698,6 +766,153 @@
         ],
         "title": "HealthResponse",
         "description": "Health check response aligned with the shared frontend contract."
+      },
+      "PassageResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "source_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Source Id"
+          },
+          "passage_type": {
+            "$ref": "#/components/schemas/PassageType"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "page_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Number"
+          },
+          "section_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Title"
+          },
+          "paragraph_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paragraph Index"
+          },
+          "start_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Offset"
+          },
+          "end_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Offset"
+          },
+          "content_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Hash"
+          },
+          "embedding_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Embedding Model"
+          },
+          "embedding_dimension": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Embedding Dimension"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "session_id",
+          "source_id",
+          "passage_type",
+          "text",
+          "page_number",
+          "section_title",
+          "paragraph_index",
+          "start_offset",
+          "end_offset",
+          "content_hash",
+          "embedding_model",
+          "embedding_dimension",
+          "created_at"
+        ],
+        "title": "PassageResponse",
+        "description": "Exact stored source passage and locator metadata for evidence inspection."
+      },
+      "PassageType": {
+        "type": "string",
+        "enum": [
+          "full_text",
+          "abstract",
+          "snippet"
+        ],
+        "title": "PassageType"
       },
       "ResearchPlanResponse": {
         "properties": {
