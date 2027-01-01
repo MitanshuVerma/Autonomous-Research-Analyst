@@ -656,6 +656,335 @@
           }
         }
       }
+    },
+    "/api/v1/claims/{claim_id}": {
+      "get": {
+        "tags": [
+          "claims"
+        ],
+        "summary": "Read Claim Detail",
+        "description": "Return claim verification status, rationale, and linked evidence passages.",
+        "operationId": "read_claim_detail_api_v1_claims__claim_id__get",
+        "parameters": [
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Claim Id"
+            }
+          },
+          {
+            "name": "include_history",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include History"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimDetailResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/report": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Read Session Report",
+        "description": "Return the latest versioned structured report with Markdown fallback.",
+        "operationId": "read_session_report_api_v1_sessions__session_id__report_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/events": {
+      "get": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Stream Session Events",
+        "description": "Stream persisted, ordered workflow events for a session as Server-Sent Events.",
+        "operationId": "stream_session_events_api_v1_sessions__session_id__events_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "after_sequence",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "After Sequence"
+            }
+          },
+          {
+            "name": "last_event_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Last Event Id"
+            }
+          },
+          {
+            "name": "Last-Event-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Last-Event-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/follow-ups": {
+      "post": {
+        "tags": [
+          "follow-ups"
+        ],
+        "summary": "Create Follow Up",
+        "description": "Answer a follow-up question strictly from one session's stored research set.",
+        "operationId": "create_follow_up_api_v1_sessions__session_id__follow_ups_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskFollowUpRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AskFollowUpResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/export.md": {
+      "get": {
+        "tags": [
+          "follow-ups"
+        ],
+        "summary": "Export Report Markdown",
+        "description": "Download the latest versioned report as Markdown (never exposes prompts or secrets).",
+        "operationId": "export_report_markdown_api_v1_sessions__session_id__export_md_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -712,6 +1041,298 @@
         ],
         "title": "ApprovePlanResponse",
         "description": "Response returned when a research plan is approved."
+      },
+      "AskFollowUpRequest": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Question"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "AskFollowUpRequest",
+        "description": "Request body for POST /api/v1/sessions/{session_id}/follow-ups."
+      },
+      "AskFollowUpResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "answer_blocks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Answer Blocks"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/FollowUpCitationSchema"
+            },
+            "type": "array",
+            "title": "Citations"
+          },
+          "insufficient_evidence": {
+            "type": "boolean",
+            "title": "Insufficient Evidence"
+          },
+          "has_contradictory_evidence": {
+            "type": "boolean",
+            "title": "Has Contradictory Evidence",
+            "default": false
+          },
+          "used_new_search": {
+            "type": "boolean",
+            "title": "Used New Search",
+            "default": false
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "session_id",
+          "question",
+          "answer_blocks",
+          "citations",
+          "insufficient_evidence",
+          "created_at"
+        ],
+        "title": "AskFollowUpResponse",
+        "description": "Response body for POST /api/v1/sessions/{session_id}/follow-ups."
+      },
+      "ClaimDetailResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "sub_question_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sub Question Id"
+          },
+          "claim_text": {
+            "type": "string",
+            "title": "Claim Text"
+          },
+          "claim_type": {
+            "$ref": "#/components/schemas/ClaimType"
+          },
+          "aggregate_status": {
+            "$ref": "#/components/schemas/AggregateClaimStatus"
+          },
+          "qualifications": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Qualifications"
+          },
+          "verification_rationale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification Rationale"
+          },
+          "extraction_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extraction Model"
+          },
+          "extraction_prompt_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extraction Prompt Version"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimEvidenceItemResponse"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "evidence_note": {
+            "type": "string",
+            "title": "Evidence Note",
+            "default": "Aggregate statuses reflect collected source passages only \u2014 not universal truth or complete literature coverage."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "session_id",
+          "sub_question_id",
+          "claim_text",
+          "claim_type",
+          "aggregate_status",
+          "qualifications",
+          "verification_rationale",
+          "extraction_model",
+          "extraction_prompt_version",
+          "created_at",
+          "updated_at",
+          "evidence"
+        ],
+        "title": "ClaimDetailResponse",
+        "description": "Full claim verification detail returned by GET /api/v1/claims/{claim_id}."
+      },
+      "ClaimEvidenceItemResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "claim_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Claim Id"
+          },
+          "passage_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Passage Id"
+          },
+          "source_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Source Id"
+          },
+          "relation": {
+            "$ref": "#/components/schemas/EvidenceRelation"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          },
+          "evidence_span": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Span"
+          },
+          "span_validated": {
+            "type": "boolean",
+            "title": "Span Validated"
+          },
+          "model_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Name"
+          },
+          "prompt_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Version"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "passage": {
+            "$ref": "#/components/schemas/EvidencePassageSummary"
+          },
+          "source": {
+            "$ref": "#/components/schemas/EvidenceSourceSummary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "claim_id",
+          "passage_id",
+          "source_id",
+          "relation",
+          "rationale",
+          "evidence_span",
+          "span_validated",
+          "model_name",
+          "prompt_version",
+          "created_at",
+          "passage",
+          "source"
+        ],
+        "title": "ClaimEvidenceItemResponse",
+        "description": "One verified (or unverified) claim-to-passage evidence link."
       },
       "ClaimResponse": {
         "properties": {
@@ -901,6 +1522,225 @@
         ],
         "title": "ErrorResponse",
         "description": "Standard API error envelope (sakarimplementation.md \u00a73.5)."
+      },
+      "EvidencePassageSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "source_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Source Id"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "passage_type": {
+            "$ref": "#/components/schemas/PassageType"
+          },
+          "page_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Number"
+          },
+          "section_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Title"
+          },
+          "paragraph_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paragraph Index"
+          },
+          "start_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Offset"
+          },
+          "end_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "source_id",
+          "text",
+          "passage_type",
+          "page_number",
+          "section_title",
+          "paragraph_index",
+          "start_offset",
+          "end_offset"
+        ],
+        "title": "EvidencePassageSummary",
+        "description": "Exact stored passage metadata and verbatim text."
+      },
+      "EvidenceRelation": {
+        "type": "string",
+        "enum": [
+          "supports",
+          "contradicts",
+          "mentions_only",
+          "unrelated",
+          "unclear"
+        ],
+        "title": "EvidenceRelation"
+      },
+      "EvidenceSourceSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "authors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Authors"
+          },
+          "publication_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publication Date"
+          },
+          "venue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Venue"
+          },
+          "canonical_url": {
+            "type": "string",
+            "title": "Canonical Url"
+          },
+          "source_type": {
+            "$ref": "#/components/schemas/SourceType"
+          },
+          "access_status": {
+            "$ref": "#/components/schemas/SourceAccessStatus"
+          },
+          "providers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Providers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "authors",
+          "publication_date",
+          "venue",
+          "canonical_url",
+          "source_type",
+          "access_status"
+        ],
+        "title": "EvidenceSourceSummary",
+        "description": "Source metadata embedded with an evidence item."
+      },
+      "FollowUpCitationSchema": {
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Claim Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "claim_status": {
+            "$ref": "#/components/schemas/AggregateClaimStatus"
+          },
+          "relation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceRelation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "claim_id",
+          "label",
+          "claim_status"
+        ],
+        "title": "FollowUpCitationSchema",
+        "description": "Citation reference linked strictly by stable claim_id."
       },
       "HTTPValidationError": {
         "properties": {
@@ -1122,6 +1962,271 @@
           "snippet"
         ],
         "title": "PassageType"
+      },
+      "ReportBlockSchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "block_type": {
+            "type": "string",
+            "enum": [
+              "paragraph",
+              "claim"
+            ],
+            "title": "Block Type"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "claim_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claim Id"
+          },
+          "claim_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AggregateClaimStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Source Ids"
+          },
+          "sub_question_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sub Question Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "block_type",
+          "text"
+        ],
+        "title": "ReportBlockSchema",
+        "description": "One paragraph or clickable factual claim block inside a report section."
+      },
+      "ReportReferenceSchema": {
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Source Id"
+          },
+          "citation_key": {
+            "type": "string",
+            "title": "Citation Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "authors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Authors"
+          },
+          "publication_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publication Date"
+          },
+          "venue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Venue"
+          },
+          "canonical_url": {
+            "type": "string",
+            "title": "Canonical Url"
+          },
+          "access_status": {
+            "$ref": "#/components/schemas/SourceAccessStatus"
+          },
+          "providers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Providers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_id",
+          "citation_key",
+          "title",
+          "canonical_url",
+          "access_status"
+        ],
+        "title": "ReportReferenceSchema",
+        "description": "Citation reference tied strictly to a persisted Source record."
+      },
+      "ReportResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "research_question": {
+            "type": "string",
+            "title": "Research Question"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/ReportSectionSchema"
+            },
+            "type": "array",
+            "title": "Sections"
+          },
+          "references": {
+            "items": {
+              "$ref": "#/components/schemas/ReportReferenceSchema"
+            },
+            "type": "array",
+            "title": "References"
+          },
+          "markdown_fallback": {
+            "type": "string",
+            "title": "Markdown Fallback"
+          },
+          "model_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Name"
+          },
+          "prompt_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "session_id",
+          "title",
+          "research_question",
+          "version",
+          "generated_at",
+          "sections",
+          "references",
+          "markdown_fallback"
+        ],
+        "title": "ReportResponse",
+        "description": "Response payload for GET /api/v1/sessions/{session_id}/report."
+      },
+      "ReportSectionSchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "executive_summary",
+              "scope_method",
+              "findings",
+              "agreements_disagreements",
+              "gaps_limitations",
+              "conclusion"
+            ],
+            "title": "Kind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/ReportBlockSchema"
+            },
+            "type": "array",
+            "title": "Blocks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "title"
+        ],
+        "title": "ReportSectionSchema",
+        "description": "Ordered report section containing paragraphs and claim-linked blocks."
       },
       "ResearchPlanResponse": {
         "properties": {
