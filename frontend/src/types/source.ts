@@ -1,4 +1,17 @@
-import type { SourceAccessStatus } from './api';
+import type { PassageType, SourceAccessStatus } from './api';
+
+export interface SourcePassage {
+  id: string;
+  source_id: string;
+  text: string;
+  passage_type: PassageType;
+  page_number: number | null;
+  section_title: string | null;
+  paragraph_index: number | null;
+  start_offset: number | null;
+  end_offset: number | null;
+  created_at?: string;
+}
 
 export type SourceRecordType = 'paper' | 'preprint' | 'institutional_report' | 'webpage' | 'other';
 
@@ -36,6 +49,7 @@ export interface SourceRecord {
   sub_question_ids?: string[];
   deduplicated_count?: number | null;
   passage_count?: number | null;
+  passages?: SourcePassage[];
   created_at: string;
 }
 

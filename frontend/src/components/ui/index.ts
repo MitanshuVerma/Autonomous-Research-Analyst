@@ -3,11 +3,13 @@ export {
   Badge,
   ClaimStatusBadge,
   EvidenceRelationBadge,
+  PassageTypeBadge,
   SessionStatusBadge,
   type BadgeTone,
 } from './Badge';
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './Button';
 export { Dialog, type DialogProps } from './Dialog';
+export { Drawer, type DrawerProps } from './Drawer';
 export {
   FieldError,
   FieldHint,

@@ -18,6 +18,7 @@ import type { ComponentType, ReactNode } from 'react';
 import type {
   AggregateClaimStatus,
   EvidenceRelation,
+  PassageType,
   SessionStatus,
   SourceAccessStatus,
 } from '@/types/api';
@@ -214,6 +215,41 @@ export function AccessStatusBadge({
   className?: string;
 }) {
   const { label, tone, Icon, description } = ACCESS_STATUS_META[status];
+  return (
+    <Badge
+      tone={tone}
+      icon={<Icon className="h-3.5 w-3.5" />}
+      title={description}
+      className={className}
+    >
+      {label}
+    </Badge>
+  );
+}
+
+const PASSAGE_TYPE_META: Record<PassageType, StatusMeta> = {
+  full_text: {
+    label: 'Full-text passage',
+    tone: 'supported',
+    Icon: BookOpen,
+    description: 'Extracted directly from accessible full text.',
+  },
+  abstract: {
+    label: 'Abstract passage',
+    tone: 'disputed',
+    Icon: FileText,
+    description: 'Extracted from the abstract only — not the full paper.',
+  },
+  snippet: {
+    label: 'Snippet',
+    tone: 'review',
+    Icon: MessageSquareText,
+    description: 'Short excerpt or search snippet; full context may be incomplete.',
+  },
+};
+
+export function PassageTypeBadge({ type, className }: { type: PassageType; className?: string }) {
+  const { label, tone, Icon, description } = PASSAGE_TYPE_META[type];
   return (
     <Badge
       tone={tone}

@@ -1,5 +1,5 @@
-import { ExternalLink, Layers } from 'lucide-react';
-import { AccessStatusBadge, Badge } from '@/components/ui';
+import { ExternalLink, FileText, Layers } from 'lucide-react';
+import { AccessStatusBadge, Badge, Button } from '@/components/ui';
 import { getSafeExternalUrl } from '@/lib/url';
 import type { SourceRecord } from '@/types/source';
 
@@ -18,7 +18,13 @@ function formatSourceType(type: SourceRecord['source_type']): string {
   return type.replace(/_/g, ' ');
 }
 
-export function SourceCard({ source }: { source: SourceRecord }) {
+export function SourceCard({
+  source,
+  onInspectPassages,
+}: {
+  source: SourceRecord;
+  onInspectPassages?: (source: SourceRecord) => void;
+}) {
   const safeUrl = getSafeExternalUrl(source.canonical_url);
   const authorText = source.authors.length > 0 ? source.authors.join(', ') : 'Authors unavailable';
 
@@ -114,11 +120,21 @@ export function SourceCard({ source }: { source: SourceRecord }) {
           ))}
         </div>
 
-        <div className="flex items-center gap-3 text-xs">
+        <div className="flex flex-wrap items-center gap-3 text-xs">
           {typeof source.passage_count === 'number' && (
             <span className="font-mono text-ink-muted tabular-nums">
               {source.passage_count} {source.passage_count === 1 ? 'passage' : 'passages'}
             </span>
+          )}
+          {onInspectPassages && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onInspectPassages(source)}
+              leftIcon={<FileText className="h-3.5 w-3.5" />}
+            >
+              Inspect passages
+            </Button>
           )}
           {safeUrl ? (
             <a

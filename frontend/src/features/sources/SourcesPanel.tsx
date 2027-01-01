@@ -6,7 +6,9 @@ import { queryKeys } from '@/api/queryKeys';
 import { getSources } from '@/api/sources';
 import { EmptyState, ErrorState } from '@/components/feedback';
 import { SectionTitle, Skeleton, SkeletonText } from '@/components/ui';
+import { PassageViewerDrawer } from '@/features/passages';
 import { SOURCE_ACCESS_STATUSES, type SourceAccessStatus } from '@/types/api';
+import type { SourceRecord } from '@/types/source';
 import { SearchRunsSummary } from './SearchRunsSummary';
 import { SourceCard } from './SourceCard';
 
@@ -16,6 +18,7 @@ export function SourcesPanel({ sessionId }: { sessionId: string }) {
   const [accessFilter, setAccessFilter] = useState<SourceAccessStatus | 'all'>('all');
   const [providerFilter, setProviderFilter] = useState<string>('all');
   const [sortBy, setSortBy] = useState<SortOption>('date_desc');
+  const [inspectedSource, setInspectedSource] = useState<SourceRecord | null>(null);
 
   const sourcesQuery = useQuery({
     queryKey: queryKeys.sessions.sources(sessionId),
@@ -159,10 +162,20 @@ export function SourcesPanel({ sessionId }: { sessionId: string }) {
       ) : (
         <div className="space-y-3.5">
           {filteredSources.map((source) => (
-            <SourceCard key={source.id} source={source} />
+            <SourceCard
+              key={source.id}
+              source={source}
+              onInspectPassages={(record) => setInspectedSource(record)}
+            />
           ))}
         </div>
       )}
+
+      <PassageViewerDrawer
+        source={inspectedSource}
+        open={Boolean(inspectedSource)}
+        onClose={() => setInspectedSource(null)}
+      />
     </div>
   );
 }
