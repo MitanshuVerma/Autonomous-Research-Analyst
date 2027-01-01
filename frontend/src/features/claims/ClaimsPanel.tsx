@@ -1,22 +1,23 @@
 import { useQuery } from '@tanstack/react-query';
-import { Clock, ExternalLink, FileText, Scale } from 'lucide-react';
+import { Clock, Scale } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { getClaimDetail, getClaims } from '@/api/claims';
 import { ApiError } from '@/api/client';
 import { queryKeys } from '@/api/queryKeys';
 import { EmptyState, ErrorState } from '@/components/feedback';
 import {
-  AccessStatusBadge,
   Badge,
   ClaimStatusBadge,
   Drawer,
-  EvidenceRelationBadge,
   SectionTitle,
   Skeleton,
   SkeletonText,
 } from '@/components/ui';
-import { PassageCard } from '@/features/passages';
-import { getSafeExternalUrl } from '@/lib/url';
+import {
+  VerificationBreakdown,
+  VerificationSummaryBar,
+  type ClaimStatusFilter,
+} from '@/features/verification';
 import type { ClaimRecord } from '@/types/claim';
 import { ClaimCard } from './ClaimCard';
 
@@ -71,126 +72,29 @@ function ClaimPassagesDrawer({
         ) : undefined
       }
     >
-      {!activeClaim ? null : (
-        <div className="space-y-5">
-          <div className="rounded-[6px] border border-white/[0.1] bg-paper/70 p-4">
-            <p className="text-[11px] font-medium text-ink-muted">Claim statement</p>
-            <p className="mt-1.5 font-serif text-[0.98rem] leading-[1.6] break-words whitespace-pre-wrap text-ink">
-              {activeClaim.claim_text}
-            </p>
+      {!activeClaim ? null : detailQuery.isPending ? (
+        <div aria-busy="true" className="space-y-4">
+          <div className="rounded-[6px] border border-border-subtle bg-surface p-4">
+            <Skeleton className="h-4 w-48" />
+            <SkeletonText lines={3} className="mt-3" />
           </div>
-
-          {detailQuery.isPending ? (
-            <div aria-busy="true" className="space-y-4">
-              <div className="rounded-[6px] border border-border-subtle bg-surface p-4">
-                <Skeleton className="h-4 w-48" />
-                <SkeletonText lines={3} className="mt-3" />
-              </div>
-              <div className="rounded-[6px] border border-border-subtle bg-surface p-4">
-                <Skeleton className="h-4 w-40" />
-                <SkeletonText lines={3} className="mt-3" />
-              </div>
-            </div>
-          ) : detailQuery.isError ? (
-            <ErrorState
-              title="Could not load claim passages"
-              message={
-                detailQuery.error instanceof ApiError
-                  ? detailQuery.error.userMessage
-                  : 'Unable to load linked passages for this claim.'
-              }
-              onRetry={() => void detailQuery.refetch()}
-            />
-          ) : detailQuery.data.evidence.length === 0 ? (
-            <EmptyState
-              icon={<FileText className="h-5 w-5" />}
-              title="No linked passages yet"
-              description={
-                isPendingVerification
-                  ? 'This claim is awaiting verification against extracted source passages.'
-                  : 'No stored source passages are linked to this claim.'
-              }
-            />
-          ) : (
-            <div className="space-y-5">
-              {detailQuery.data.evidence.map((item) => {
-                const safeUrl = getSafeExternalUrl(item.source?.canonical_url ?? null);
-
-                return (
-                  <section
-                    key={item.id}
-                    className="space-y-3 rounded-[6px] border border-border-subtle bg-surface/65 p-4"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div className="min-w-0 flex-1 space-y-1">
-                        {item.source ? (
-                          <>
-                            <h3 className="font-serif text-[0.98rem] font-medium leading-snug text-ink">
-                              {safeUrl ? (
-                                <a
-                                  href={safeUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-baseline gap-1.5 text-ink no-underline hover:underline"
-                                >
-                                  <span>{item.source.title}</span>
-                                  <ExternalLink
-                                    className="h-3 w-3 shrink-0 text-ink-muted"
-                                    aria-hidden="true"
-                                  />
-                                </a>
-                              ) : (
-                                item.source.title
-                              )}
-                            </h3>
-                            <p className="text-xs text-ink-muted">
-                              {item.source.authors && item.source.authors.length > 0
-                                ? item.source.authors.join(', ')
-                                : 'Authors unavailable'}
-                              {item.source.venue ? ` · ${item.source.venue}` : ''}
-                              {item.source.publication_date
-                                ? ` · ${item.source.publication_date}`
-                                : ''}
-                            </p>
-                          </>
-                        ) : (
-                          <p className="font-mono text-xs text-ink-muted">
-                            Source ID: {item.source_id}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {!isPendingVerification && (
-                          <EvidenceRelationBadge relation={item.relation} />
-                        )}
-                        {item.source && <AccessStatusBadge status={item.source.access_status} />}
-                      </div>
-                    </div>
-
-                    {item.passage ? (
-                      <PassageCard
-                        passage={item.passage}
-                        highlightedSpan={item.span_validated ? item.evidence_span : null}
-                      />
-                    ) : (
-                      <div className="rounded-[4px] border border-white/[0.08] bg-paper/50 p-3 text-xs text-ink-muted">
-                        Passage text unavailable ({item.passage_id}).
-                      </div>
-                    )}
-
-                    {item.rationale && (
-                      <p className="text-xs leading-relaxed text-ink-secondary">
-                        <span className="font-medium text-ink">Verification note: </span>
-                        {item.rationale}
-                      </p>
-                    )}
-                  </section>
-                );
-              })}
-            </div>
-          )}
+          <div className="rounded-[6px] border border-border-subtle bg-surface p-4">
+            <Skeleton className="h-4 w-40" />
+            <SkeletonText lines={3} className="mt-3" />
+          </div>
         </div>
+      ) : detailQuery.isError ? (
+        <ErrorState
+          title="Could not load claim passages"
+          message={
+            detailQuery.error instanceof ApiError
+              ? detailQuery.error.userMessage
+              : 'Unable to load linked passages for this claim.'
+          }
+          onRetry={() => void detailQuery.refetch()}
+        />
+      ) : (
+        <VerificationBreakdown claim={detailQuery.data} />
       )}
     </Drawer>
   );
@@ -198,6 +102,7 @@ function ClaimPassagesDrawer({
 
 export function ClaimsPanel({ sessionId }: { sessionId: string }) {
   const [selectedClaim, setSelectedClaim] = useState<ClaimRecord | null>(null);
+  const [statusFilter, setStatusFilter] = useState<ClaimStatusFilter>('all');
 
   const claimsQuery = useQuery({
     queryKey: queryKeys.sessions.claims(sessionId),
@@ -205,11 +110,21 @@ export function ClaimsPanel({ sessionId }: { sessionId: string }) {
     enabled: Boolean(sessionId),
   });
 
-  const groups = useMemo<ClaimGroup[]>(() => {
+  const filteredClaims = useMemo(() => {
     const items = claimsQuery.data?.claims ?? [];
+    if (statusFilter === 'all') return items;
+    if (statusFilter === 'awaiting_verification') {
+      return items.filter((claim) => claim.verified === false);
+    }
+    return items.filter(
+      (claim) => claim.verified !== false && claim.aggregate_status === statusFilter,
+    );
+  }, [claimsQuery.data?.claims, statusFilter]);
+
+  const groups = useMemo<ClaimGroup[]>(() => {
     const map = new Map<string, ClaimGroup>();
 
-    for (const claim of items) {
+    for (const claim of filteredClaims) {
       const key = claim.sub_question_id ?? '__unassigned__';
       const existing = map.get(key);
       if (existing) {
@@ -231,7 +146,7 @@ export function ClaimsPanel({ sessionId }: { sessionId: string }) {
     }
 
     return Array.from(map.values());
-  }, [claimsQuery.data?.claims]);
+  }, [filteredClaims]);
 
   if (claimsQuery.isPending) {
     return (
@@ -272,7 +187,8 @@ export function ClaimsPanel({ sessionId }: { sessionId: string }) {
         <div>
           <SectionTitle>Extracted claims</SectionTitle>
           <p className="mt-1 text-xs text-ink-muted tabular-nums">
-            {displayedTotal} {displayedTotal === 1 ? 'claim' : 'claims'} across {groups.length}{' '}
+            Showing {filteredClaims.length} of {displayedTotal}{' '}
+            {displayedTotal === 1 ? 'claim' : 'claims'} across {groups.length}{' '}
             {groups.length === 1 ? 'group' : 'groups'}
           </p>
         </div>
@@ -288,11 +204,24 @@ export function ClaimsPanel({ sessionId }: { sessionId: string }) {
         )}
       </div>
 
+      {claims.length > 0 && (
+        <VerificationSummaryBar
+          claims={claims}
+          activeFilter={statusFilter}
+          onFilterChange={setStatusFilter}
+        />
+      )}
+
       {claims.length === 0 ? (
         <EmptyState
           icon={<Scale className="h-5 w-5" />}
           title="No claims extracted yet"
           description="Once sources are retrieved and passages extracted, distinct factual claims will appear here grouped by sub-question."
+        />
+      ) : filteredClaims.length === 0 ? (
+        <EmptyState
+          title="No claims match this status filter"
+          description="Select All in the verification summary bar to view all claims, including disputed and unsupported items."
         />
       ) : (
         <div className="space-y-8">

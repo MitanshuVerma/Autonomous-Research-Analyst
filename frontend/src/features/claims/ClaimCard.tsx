@@ -52,6 +52,19 @@ export function ClaimCard({
         {claim.claim_text}
       </p>
 
+      {!isPendingVerification && claim.verification_rationale && (
+        <p className="mt-3 text-xs leading-relaxed text-ink-secondary">
+          <span className="font-medium text-ink">Verifier rationale: </span>
+          {claim.verification_rationale}
+        </p>
+      )}
+
+      {!isPendingVerification && claim.aggregate_status === 'supported' && (
+        <p className="mt-2 text-[11px] text-ink-muted">
+          Supported by collected source passages; does not guarantee universal truth.
+        </p>
+      )}
+
       {claim.qualifications.length > 0 && (
         <div className="mt-3.5 rounded-[4px] border border-white/[0.08] bg-paper/60 px-3.5 py-2.5">
           <p className="text-[11px] font-medium text-ink-muted">Qualifications</p>

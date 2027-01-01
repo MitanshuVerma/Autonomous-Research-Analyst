@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as claimsApi from '@/api/claims';
 import { ApiError } from '@/api/client';
@@ -148,12 +148,16 @@ describe('ClaimsPanel (Phase 6)', () => {
     expect(screen.getByText('sq_01')).toBeInTheDocument();
 
     // Pending verification is explicit and never disguised as confirmed
-    expect(screen.getByText('Awaiting verification')).toBeInTheDocument();
+    expect(screen.getAllByText('Awaiting verification').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('1 awaiting verification')).toBeInTheDocument();
 
-    // Supported and unsupported badges still render for verified claims
-    expect(screen.getByText('Supported')).toBeInTheDocument();
-    expect(screen.getByText('Unsupported')).toBeInTheDocument();
+    // All 5 aggregate status labels appear in the summary bar
+    const summaryBar = screen.getByRole('group', { name: 'Filter claims by verification status' });
+    expect(within(summaryBar).getByText('Supported')).toBeInTheDocument();
+    expect(within(summaryBar).getByText('Contradicted')).toBeInTheDocument();
+    expect(within(summaryBar).getByText('Unsupported')).toBeInTheDocument();
+    expect(within(summaryBar).getByText('Disputed')).toBeInTheDocument();
+    expect(within(summaryBar).getByText('Needs review')).toBeInTheDocument();
 
     // Long claim text renders completely intact
     expect(screen.getByText(longClaimText)).toBeInTheDocument();
@@ -178,16 +182,20 @@ describe('ClaimsPanel (Phase 6)', () => {
     const inspectButtons = screen.getAllByRole('button', { name: /Inspect passages/i });
     fireEvent.click(inspectButtons[0]!);
 
-    expect(await screen.findByRole('dialog', { name: 'Claim passages' })).toBeInTheDocument();
+    const dialog = await screen.findByRole('dialog', { name: 'Claim passages' });
     await waitFor(() =>
       expect(mockedGetClaimDetail).toHaveBeenCalledWith('clm-1', expect.any(AbortSignal)),
     );
 
-    expect(await screen.findByText('RAG Original Paper')).toBeInTheDocument();
-    expect(screen.getByText('Supports')).toBeInTheDocument();
-    expect(screen.getByText('Full-text passage')).toBeInTheDocument();
-    expect(screen.getByText(/swapping the document index without retraining/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /RAG Original Paper/i })).toHaveAttribute(
+    expect(await within(dialog).findByText('RAG Original Paper')).toBeInTheDocument();
+    expect(within(dialog).getByText('Supports')).toBeInTheDocument();
+    expect(within(dialog).getByText('Full-text passage')).toBeInTheDocument();
+    expect(
+      within(dialog).getByText('swapping the document index without retraining', {
+        selector: 'blockquote',
+      }),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByRole('link', { name: /RAG Original Paper/i })).toHaveAttribute(
       'href',
       'https://arxiv.org/abs/2005.11401',
     );
