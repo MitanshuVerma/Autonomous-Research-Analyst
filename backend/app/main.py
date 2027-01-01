@@ -11,6 +11,7 @@ from app import __version__
 from app.api.routes.claims import router as claims_router
 from app.api.routes.health import router as health_router
 from app.api.routes.plans import router as plans_router
+from app.api.routes.reports import router as reports_router
 from app.api.routes.sessions import router as sessions_router
 from app.api.routes.sources import router as sources_router
 from app.core.config import Settings, get_settings
@@ -78,6 +79,7 @@ def create_app(
     api_v1.include_router(plans_router)
     api_v1.include_router(sources_router)
     api_v1.include_router(claims_router)
+    api_v1.include_router(reports_router)
     application.include_router(api_v1)
 
     return application
