@@ -1,3 +1,4 @@
+import type { ClaimDetailResponse, ClaimsResponse } from '@/types/claim';
 import type { ApprovePlanResponse, ResearchPlan, UpdatePlanRequest } from '@/types/plan';
 import type { CreateSessionRequest, ResearchSession } from '@/types/session';
 import type { SourcesResponse } from '@/types/source';
@@ -369,4 +370,239 @@ export async function mockGetSources(sessionId: string): Promise<SourcesResponse
       },
     ],
   };
+}
+
+function buildMockClaims(sessionId: string): ClaimDetailResponse[] {
+  const now = new Date().toISOString();
+  return [
+    {
+      id: `clm-${sessionId}-1`,
+      session_id: sessionId,
+      sub_question_id: 'sq_01',
+      sub_question_text:
+        'What types of knowledge update frequency and freshness requirements favor RAG over fine-tuning?',
+      claim_text:
+        'Retrieval-augmented generation allows knowledge updates by refreshing the external index without retraining the base model weights.',
+      claim_type: 'finding',
+      aggregate_status: 'supported',
+      verified: true,
+      qualifications: [
+        'Applies when external documents are indexed and retrieved at inference time.',
+      ],
+      limitations: ['Does not address retrieval latency or index maintenance overhead.'],
+      verification_rationale:
+        'Direct support found in full-text methods section describing non-parametric memory updates.',
+      linked_source_count: 2,
+      linked_passage_count: 2,
+      source_access_statuses: ['full_text_accessible', 'abstract_only'],
+      created_at: now,
+      evidence: [
+        {
+          id: `ev-${sessionId}-1a`,
+          claim_id: `clm-${sessionId}-1`,
+          passage_id: `psg-${sessionId}-1a`,
+          source_id: `src-${sessionId}-1`,
+          relation: 'supports',
+          rationale:
+            'Explicitly states that knowledge updates can occur by swapping the document index without retraining the generator.',
+          evidence_span:
+            'enabling knowledge updates by swapping the document index without retraining the generator',
+          span_validated: true,
+          model_name: 'mock-verifier',
+          prompt_version: 'v1',
+          passage: {
+            id: `psg-${sessionId}-1a`,
+            source_id: `src-${sessionId}-1`,
+            text: 'RAG models combine pre-trained parametric memory with a non-parametric memory index over Wikipedia, enabling knowledge updates by swapping the document index without retraining the generator.',
+            passage_type: 'full_text',
+            page_number: 2,
+            section_title: 'Section 2: Methods',
+            paragraph_index: 3,
+            start_offset: 1420,
+            end_offset: 1612,
+          },
+          source: {
+            id: `src-${sessionId}-1`,
+            title: 'Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks',
+            authors: ['Patrick Lewis', 'Ethan Perez', 'Aleksandra Piktus', 'et al.'],
+            publication_date: '2020-05-22',
+            venue: 'NeurIPS',
+            providers: ['arxiv', 'semantic_scholar'],
+            canonical_url: 'https://arxiv.org/abs/2005.11401',
+            access_status: 'full_text_accessible',
+          },
+        },
+        {
+          id: `ev-${sessionId}-1b`,
+          claim_id: `clm-${sessionId}-1`,
+          passage_id: `psg-${sessionId}-2a`,
+          source_id: `src-${sessionId}-2`,
+          relation: 'mentions_only',
+          rationale:
+            'Abstract notes both approaches were compared on newly introduced knowledge but does not detail index replacement mechanics.',
+          evidence_span: null,
+          span_validated: false,
+          model_name: 'mock-verifier',
+          prompt_version: 'v1',
+          passage: {
+            id: `psg-${sessionId}-2a`,
+            source_id: `src-${sessionId}-2`,
+            text: 'This study compares unsupervised fine-tuning and retrieval-augmented generation on knowledge-intensive tasks across both existing and newly introduced knowledge.',
+            passage_type: 'abstract',
+            page_number: null,
+            section_title: 'Abstract',
+            paragraph_index: 0,
+            start_offset: null,
+            end_offset: null,
+          },
+          source: {
+            id: `src-${sessionId}-2`,
+            title: 'Fine-Tuning or Retrieval? Comparing Knowledge Injection in LLMs',
+            authors: ['Oded Ovadia', 'Menachem Brief', 'Moshik Mishaeli', 'Oren Elisha'],
+            publication_date: '2024-01-08',
+            venue: 'arXiv preprint',
+            providers: ['arxiv'],
+            canonical_url: 'https://arxiv.org/abs/2312.05934',
+            access_status: 'abstract_only',
+          },
+        },
+      ],
+    },
+    {
+      id: `clm-${sessionId}-2`,
+      session_id: sessionId,
+      sub_question_id: 'sq_02',
+      sub_question_text:
+        'How do hallucination rates, citation traceability, and grounding compare between RAG and fine-tuning?',
+      claim_text:
+        'RAG universally eliminates hallucinations compared to fine-tuned enterprise models across all domains.',
+      claim_type: 'comparison',
+      aggregate_status: 'disputed',
+      verified: true,
+      qualifications: [
+        'Overly broad claim; evidence shows reductions in some tasks, not elimination.',
+      ],
+      limitations: ['Only one full-text source and one abstract-only comparison were checked.'],
+      verification_rationale:
+        'Collected passages show improved factuality over a baseline, while broader enterprise evaluations still report residual errors.',
+      linked_source_count: 2,
+      linked_passage_count: 2,
+      source_access_statuses: ['full_text_accessible', 'abstract_only'],
+      created_at: now,
+      evidence: [
+        {
+          id: `ev-${sessionId}-2a`,
+          claim_id: `clm-${sessionId}-2`,
+          passage_id: `psg-${sessionId}-1b`,
+          source_id: `src-${sessionId}-1`,
+          relation: 'supports',
+          rationale:
+            'Shows RAG generated more factual language than the parametric seq2seq baseline on open-domain QA.',
+          evidence_span: 'more specific, diverse, and factual language',
+          span_validated: true,
+          model_name: 'mock-verifier',
+          prompt_version: 'v1',
+          passage: {
+            id: `psg-${sessionId}-1b`,
+            source_id: `src-${sessionId}-1`,
+            text: 'On open-domain QA benchmarks, RAG generates more specific, diverse, and factual language than a state-of-the-art parametric-only seq2seq baseline.',
+            passage_type: 'full_text',
+            page_number: 5,
+            section_title: 'Section 4: Results',
+            paragraph_index: 1,
+            start_offset: 4820,
+            end_offset: 4968,
+          },
+          source: {
+            id: `src-${sessionId}-1`,
+            title: 'Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks',
+            authors: ['Patrick Lewis', 'Ethan Perez', 'Aleksandra Piktus', 'et al.'],
+            publication_date: '2020-05-22',
+            venue: 'NeurIPS',
+            providers: ['arxiv', 'semantic_scholar'],
+            canonical_url: 'https://arxiv.org/abs/2005.11401',
+            access_status: 'full_text_accessible',
+          },
+        },
+        {
+          id: `ev-${sessionId}-2b`,
+          claim_id: `clm-${sessionId}-2`,
+          passage_id: `psg-${sessionId}-2b`,
+          source_id: `src-${sessionId}-2`,
+          relation: 'contradicts',
+          rationale:
+            'Notes that retrieval systems still depend on retrieval accuracy and do not eliminate hallucination across all task types.',
+          evidence_span: 'still exhibit errors when retrieved passages are incomplete',
+          span_validated: true,
+          model_name: 'mock-verifier',
+          prompt_version: 'v1',
+          passage: {
+            id: `psg-${sessionId}-2b`,
+            source_id: `src-${sessionId}-2`,
+            text: 'While retrieval improves factual recall on newly introduced facts, systems still exhibit errors when retrieved passages are incomplete or ambiguously ranked.',
+            passage_type: 'abstract',
+            page_number: null,
+            section_title: 'Abstract',
+            paragraph_index: 1,
+            start_offset: null,
+            end_offset: null,
+          },
+          source: {
+            id: `src-${sessionId}-2`,
+            title: 'Fine-Tuning or Retrieval? Comparing Knowledge Injection in LLMs',
+            authors: ['Oded Ovadia', 'Menachem Brief', 'Moshik Mishaeli', 'Oren Elisha'],
+            publication_date: '2024-01-08',
+            venue: 'arXiv preprint',
+            providers: ['arxiv'],
+            canonical_url: 'https://arxiv.org/abs/2312.05934',
+            access_status: 'abstract_only',
+          },
+        },
+      ],
+    },
+    {
+      id: `clm-${sessionId}-3`,
+      session_id: sessionId,
+      sub_question_id: 'sq_03',
+      sub_question_text:
+        'What latency, infrastructure, and total cost trade-offs distinguish RAG from fine-tuning in production?',
+      claim_text:
+        'Vector index maintenance and reranking can dominate end-to-end serving latency for small fine-tuned models.',
+      claim_type: 'limitation',
+      aggregate_status: 'needs_review',
+      verified: false,
+      qualifications: ['Pending full-text cost benchmark extraction.'],
+      limitations: ['Only metadata-level web source was collected for this sub-question.'],
+      verification_rationale: null,
+      linked_source_count: 1,
+      linked_passage_count: 0,
+      source_access_statuses: ['metadata_only'],
+      created_at: now,
+      evidence: [],
+    },
+  ];
+}
+
+export async function mockGetClaims(sessionId: string): Promise<ClaimsResponse> {
+  const details = buildMockClaims(sessionId);
+  return {
+    total_count: details.length,
+    claims: details.map(({ evidence: _evidence, ...rest }) => rest),
+  };
+}
+
+export async function mockGetClaimDetail(claimId: string): Promise<ClaimDetailResponse> {
+  const sessionMatch = claimId.match(/^clm-(.+)-\d+$/);
+  const sessionId = sessionMatch?.[1] ?? 'demo';
+  const details = buildMockClaims(sessionId);
+  const found = details.find((c) => c.id === claimId);
+  if (!found) {
+    throw new ApiError({
+      status: 404,
+      code: 'CLAIM_NOT_FOUND',
+      message: `Mock claim "${claimId}" was not found.`,
+      userMessage: 'No claim record was found for this ID.',
+    });
+  }
+  return found;
 }

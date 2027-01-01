@@ -17,6 +17,7 @@ import {
   SkeletonText,
   Tabs,
 } from '@/components/ui';
+import { ClaimsPanel } from '@/features/claims';
 import { PlanReviewPanel } from '@/features/plan-review';
 import { SourcesPanel } from '@/features/sources';
 import { EASE_OUT } from '@/lib/motion';
@@ -222,6 +223,8 @@ export function SessionPage({
           <PlanReviewPanel sessionId={session.id} />
         ) : activeTab === 'sources' ? (
           <SourcesPanel sessionId={session.id} />
+        ) : activeTab === 'claims' ? (
+          <ClaimsPanel sessionId={session.id} />
         ) : (
           <EmptyState
             title={`${sectionLabel ?? 'This section'} is queued for a later phase`}
