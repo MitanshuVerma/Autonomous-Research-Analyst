@@ -1,4 +1,9 @@
 import type { ClaimDetailResponse, ClaimsResponse } from '@/types/claim';
+import type {
+  AskFollowUpRequest,
+  AskFollowUpResponse,
+  ExportMarkdownResult,
+} from '@/types/followUp';
 import type { ApprovePlanResponse, ResearchPlan, UpdatePlanRequest } from '@/types/plan';
 import type { ResearchReportResponse } from '@/types/report';
 import type { CreateSessionRequest, ResearchSession } from '@/types/session';
@@ -955,5 +960,95 @@ export async function mockGetReport(sessionId: string): Promise<ResearchReportRe
     ],
     markdown_fallback:
       '# RAG vs. Fine-Tuning for Enterprise Question Answering\n\nFallback Markdown representation.',
+  };
+}
+
+export async function mockAskFollowUp(
+  sessionId: string,
+  payload: AskFollowUpRequest,
+): Promise<AskFollowUpResponse> {
+  const now = new Date().toISOString();
+  const q = payload.question.toLowerCase();
+
+  if (q.includes('revenue') || q.includes('quantum') || q.includes('stock') || q.includes('47%')) {
+    return {
+      id: `fu-${sessionId}-${Date.now()}`,
+      session_id: sessionId,
+      question: payload.question,
+      answer_blocks: [
+        'The collected sources in this session do not contain enough direct evidence to answer this question reliably.',
+      ],
+      citations: [
+        {
+          claim_id: `clm-${sessionId}-5`,
+          label: '[claim-5]',
+          claim_status: 'unsupported',
+          relation: 'unclear',
+        },
+      ],
+      insufficient_evidence: true,
+      has_contradictory_evidence: false,
+      used_new_search: false,
+      created_at: now,
+    };
+  }
+
+  return {
+    id: `fu-${sessionId}-${Date.now()}`,
+    session_id: sessionId,
+    question: payload.question,
+    answer_blocks: [
+      'Within the stored research set, RAG supports incremental knowledge updates by refreshing the external index without retraining model weights.',
+      'However, evidence on eliminating hallucinations and reducing infrastructure complexity is disputed or contradicted across the collected full-text and abstract passages.',
+    ],
+    citations: [
+      {
+        claim_id: `clm-${sessionId}-1`,
+        label: '[claim-1]',
+        claim_status: 'supported',
+        relation: 'supports',
+        source_title: 'Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks',
+      },
+      {
+        claim_id: `clm-${sessionId}-2`,
+        label: '[claim-2]',
+        claim_status: 'disputed',
+        relation: 'contradicts',
+        source_title: 'Fine-Tuning or Retrieval? Comparing Knowledge Injection in LLMs',
+      },
+    ],
+    insufficient_evidence: false,
+    has_contradictory_evidence: true,
+    used_new_search: false,
+    created_at: now,
+  };
+}
+
+export async function mockExportReportMarkdown(sessionId: string): Promise<ExportMarkdownResult> {
+  const report = await mockGetReport(sessionId);
+  const lines: string[] = [`# ${report.title}`, '', `> ${report.research_question}`, ''];
+
+  for (const section of report.sections) {
+    lines.push(`## ${section.title}`, '');
+    for (const block of section.blocks) {
+      if (block.block_type === 'claim' && block.claim_id) {
+        const status = block.claim_status ? `[${block.claim_status}] ` : '';
+        lines.push(`- ${status}${block.text} (\`${block.claim_id}\`)`);
+      } else {
+        lines.push(block.text);
+      }
+      lines.push('');
+    }
+  }
+
+  lines.push('## References', '');
+  for (const ref of report.references) {
+    const key = ref.citation_key ? `${ref.citation_key} ` : '';
+    lines.push(`- ${key}${ref.title} (${ref.access_status})`);
+  }
+
+  return {
+    filename: `veritas-report-${sessionId}.md`,
+    markdown: lines.join('\n'),
   };
 }

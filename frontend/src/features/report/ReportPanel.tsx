@@ -7,6 +7,7 @@ import { getReport } from '@/api/reports';
 import { EmptyState, ErrorState } from '@/components/feedback';
 import { AccessStatusBadge, Badge, Skeleton, SkeletonText } from '@/components/ui';
 import { EvidenceInspectorDrawer } from '@/features/evidence-inspector';
+import { ExportMarkdownButton, FollowUpPanel } from '@/features/follow-up';
 import { getSafeExternalUrl } from '@/lib/url';
 import type { AggregateClaimStatus } from '@/types/api';
 import type { ClaimDetailResponse } from '@/types/claim';
@@ -128,9 +129,12 @@ export function ReportPanel({ sessionId }: { sessionId: string }) {
     <div className="space-y-8">
       <article className="space-y-8">
         <header className="space-y-3 border-b border-white/[0.1] pb-6">
-          <h2 className="font-serif text-[1.65rem] font-normal leading-[1.2] tracking-[-0.02em] text-ink sm:text-[1.9rem]">
-            {report.title}
-          </h2>
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <h2 className="font-serif text-[1.65rem] font-normal leading-[1.2] tracking-[-0.02em] text-ink sm:text-[1.9rem]">
+              {report.title}
+            </h2>
+            <ExportMarkdownButton sessionId={sessionId} />
+          </div>
           <p className="text-sm leading-relaxed text-ink-secondary">{report.research_question}</p>
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-xs text-ink-muted">
@@ -300,6 +304,11 @@ export function ReportPanel({ sessionId }: { sessionId: string }) {
           )}
         </section>
       </article>
+
+      <FollowUpPanel
+        sessionId={sessionId}
+        onInspectClaim={(claimId) => setSelectedClaimId(claimId)}
+      />
 
       <EvidenceInspectorDrawer
         claimId={selectedClaimId}
