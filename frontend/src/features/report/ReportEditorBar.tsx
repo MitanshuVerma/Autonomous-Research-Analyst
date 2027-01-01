@@ -63,7 +63,7 @@ export function ReportEditorBar({ sessionId }: { sessionId: string }) {
         <div className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-ink" aria-hidden="true" />
           <h3 className="font-serif text-[1.08rem] font-normal text-ink">
-            Edit report with Gemini
+            Edit report with AI
           </h3>
         </div>
         <span className="font-mono text-[11px] text-ink-muted">
@@ -85,7 +85,7 @@ export function ReportEditorBar({ sessionId }: { sessionId: string }) {
               setInstruction(event.target.value);
               if (validationError) setValidationError(null);
             }}
-            placeholder="Tell Gemini how to change this report — e.g. tighten the intro, reorder sections, simplify jargon, or add a comparison summary..."
+            placeholder="Tell AI how to change this report — e.g. tighten the intro, reorder sections, simplify jargon, or add a comparison summary..."
             disabled={editMutation.isPending}
             className="min-h-[60px] flex-1 resize-y rounded-[4px] border border-border-strong bg-paper/80 px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus-visible:border-accent disabled:opacity-60"
           />

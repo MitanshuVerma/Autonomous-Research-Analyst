@@ -146,10 +146,6 @@ export function ReportPanel({ sessionId }: { sessionId: string }) {
             {typeof report.version === 'number' && (
               <span className="font-mono tabular-nums">v{report.version}</span>
             )}
-            {report.model_name && <span className="font-mono">{report.model_name}</span>}
-            {report.prompt_version && (
-              <span className="font-mono">prompt: {report.prompt_version}</span>
-            )}
           </div>
 
           <p className="flex items-start gap-2 rounded-[4px] border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-xs text-ink-secondary">

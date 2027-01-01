@@ -164,8 +164,6 @@ def render_report_pdf(report: ReportResponse) -> bytes:
         f"Generated: {report.generated_at.strftime('%Y-%m-%d %H:%M UTC')}",
         f"Version: v{report.version}",
     ]
-    if report.model_name:
-        meta_parts.append(f"Model: {report.model_name}")
     story.append(Paragraph(_safe_text("  |  ".join(meta_parts)), meta_style))
 
     disclaimer = Table(
