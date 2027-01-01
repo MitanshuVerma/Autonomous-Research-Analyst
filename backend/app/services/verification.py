@@ -149,9 +149,16 @@ def compute_aggregate_status(
 
 
 def _latest_evidence_by_passage(links: Sequence[ClaimEvidence]) -> list[ClaimEvidence]:
-    """Keep the latest verification record per `passage_id` while DB retains full history."""
+    """Keep the latest verification record per `passage_id` while DB retains full history.
+
+    Verified records (`verification.*`) always supersede unverified extraction stubs,
+    even when both rows share the same clock timestamp.
+    """
     latest: dict[UUID, ClaimEvidence] = {}
-    ordered = sorted(links, key=lambda link: (link.created_at, str(link.id)))
+    ordered = sorted(
+        links,
+        key=lambda link: (_is_verified_link(link), link.created_at, str(link.id)),
+    )
     for link in ordered:
         latest[link.passage_id] = link
     return list(latest.values())
