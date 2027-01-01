@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, RefreshCw } from 'lucide-react';
 import { motion } from 'motion/react';
+import { useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '@/api/client';
 import { queryKeys } from '@/api/queryKeys';
@@ -33,6 +34,15 @@ const SESSION_TABS = [
   { id: 'report', label: 'Report', path: '/report' },
 ];
 
+const ACTIVE_POLL_STATUSES = new Set([
+  'planning',
+  'searching',
+  'extracting',
+  'verifying',
+  'gap_searching',
+  'generating_report',
+]);
+
 export function SessionPage({
   activeTab = 'overview',
   sectionLabel,
@@ -48,11 +58,25 @@ export function SessionPage({
     queryKey: queryKeys.sessions.detail(sessionId),
     queryFn: ({ signal }) => getSession(sessionId, signal),
     enabled: Boolean(sessionId),
+    refetchInterval: (query) =>
+      query.state.data && ACTIVE_POLL_STATUSES.has(query.state.data.status) ? 2500 : false,
     retry: (failureCount, error) => {
       if (error instanceof ApiError && error.status === 404) return false;
       return failureCount < 1;
     },
   });
+
+  const lastStatusRef = useRef<string | null>(null);
+  const currentStatus = sessionQuery.data?.status ?? null;
+  useEffect(() => {
+    if (!sessionId || !currentStatus) return;
+    if (lastStatusRef.current !== null && lastStatusRef.current !== currentStatus) {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.sessions.sources(sessionId) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.sessions.claims(sessionId) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.sessions.report(sessionId) });
+    }
+    lastStatusRef.current = currentStatus;
+  }, [sessionId, currentStatus, queryClient]);
 
   const cancelMutation = useMutation({
     mutationFn: () => cancelSession(sessionId),
