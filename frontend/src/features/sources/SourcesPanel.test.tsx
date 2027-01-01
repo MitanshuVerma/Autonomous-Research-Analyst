@@ -105,7 +105,7 @@ describe('SourcesPanel (Phase 4)', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders full-text, abstract-only, metadata-only, missing metadata, and partial provider failure', async () => {
+  it('renders full-text, abstract-only, metadata-only, and missing metadata without exposing API search runs', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue(
@@ -133,9 +133,10 @@ describe('SourcesPanel (Phase 4)', () => {
     expect(screen.getByText('Venue unavailable')).toBeInTheDocument();
     expect(screen.getByText('Source link unavailable')).toBeInTheDocument();
 
-    // Partial provider failure shown alongside successful results
-    expect(screen.getByText(/Partial provider failure/i)).toBeInTheDocument();
-    expect(screen.getByText('Provider timed out after 15s.')).toBeInTheDocument();
+    // API search runs section is hidden so users only see collected resources
+    expect(screen.queryByText('Search runs')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Partial provider failure/i)).not.toBeInTheDocument();
+    expect(screen.queryByText('Provider timed out after 15s.')).not.toBeInTheDocument();
     expect(screen.getByText('Deduplicated (2)')).toBeInTheDocument();
   });
 

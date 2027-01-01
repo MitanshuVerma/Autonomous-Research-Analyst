@@ -10,7 +10,6 @@ import { GapSearchPanel } from '@/features/gaps';
 import { PassageViewerDrawer } from '@/features/passages';
 import { SOURCE_ACCESS_STATUSES, type SourceAccessStatus } from '@/types/api';
 import type { SourceRecord } from '@/types/source';
-import { SearchRunsSummary } from './SearchRunsSummary';
 import { SourceCard } from './SourceCard';
 
 type SortOption = 'date_desc' | 'date_asc' | 'title_asc';
@@ -93,7 +92,6 @@ export function SourcesPanel({
 
   const {
     sources,
-    search_runs: searchRuns = [],
     gap_search_summary: gapSearchSummary,
     total_count: totalCount,
   } = sourcesQuery.data;
@@ -101,13 +99,12 @@ export function SourcesPanel({
 
   return (
     <div className="space-y-6">
-      <SearchRunsSummary runs={searchRuns} />
-
-      <GapSearchPanel
-        summary={gapSearchSummary}
-        searchRuns={searchRuns}
-        maxGapSearchRounds={maxGapSearchRounds}
-      />
+      {gapSearchSummary?.ran && (
+        <GapSearchPanel
+          summary={gapSearchSummary}
+          maxGapSearchRounds={maxGapSearchRounds}
+        />
+      )}
 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -170,7 +167,7 @@ export function SourcesPanel({
         <EmptyState
           icon={<BookOpen className="h-5 w-5" />}
           title="No sources collected yet"
-          description="Approve the research plan to run configured academic and web searches. Partial provider failures will be shown here if any occur."
+          description="Approve the research plan to begin collecting academic papers and web resources."
         />
       ) : filteredSources.length === 0 ? (
         <EmptyState
