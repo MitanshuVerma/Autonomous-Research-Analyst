@@ -70,7 +70,7 @@ describe('SessionPage (Phase 2)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Confirm cancellation' }));
 
     await waitFor(() => {
-      expect(screen.getByText('Cancelled')).toBeInTheDocument();
+      expect(screen.getAllByText('Cancelled').length).toBeGreaterThanOrEqual(1);
     });
     expect(screen.queryByRole('button', { name: 'Cancel session' })).not.toBeInTheDocument();
   });
@@ -93,7 +93,9 @@ describe('SessionPage (Phase 2)', () => {
 
     renderSession('sess-abc');
 
-    expect(await screen.findByText('Research session failed')).toBeInTheDocument();
+    expect((await screen.findAllByText('Research session failed')).length).toBeGreaterThanOrEqual(
+      1,
+    );
     expect(screen.getByText('All configured search providers timed out.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cancel session' })).not.toBeInTheDocument();
   });

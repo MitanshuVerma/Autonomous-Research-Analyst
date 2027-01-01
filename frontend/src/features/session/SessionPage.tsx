@@ -19,6 +19,7 @@ import {
 } from '@/components/ui';
 import { ClaimsPanel } from '@/features/claims';
 import { PlanReviewPanel } from '@/features/plan-review';
+import { ProgressPanel } from '@/features/progress';
 import { ReportPanel } from '@/features/report';
 import { SourcesPanel } from '@/features/sources';
 import { EASE_OUT } from '@/lib/motion';
@@ -169,57 +170,101 @@ export function SessionPage({
         className="mt-6"
       >
         {activeTab === 'overview' ? (
-          <Card>
-            <CardHeader>
-              <SectionTitle>Session scope</SectionTitle>
-            </CardHeader>
-            <CardBody>
-              <dl className="grid gap-x-8 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
-                <div>
-                  <dt className="text-xs font-medium text-ink-muted">Source types</dt>
-                  <dd className="mt-1 capitalize text-ink">
-                    {session.scope_config.source_types.join(', ') || 'Not specified'}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs font-medium text-ink-muted">Date range</dt>
-                  <dd className="mt-1 text-ink tabular-nums">
-                    {session.scope_config.date_from || 'Any'} –{' '}
-                    {session.scope_config.date_to || 'Present'}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs font-medium text-ink-muted">Max sources</dt>
-                  <dd className="mt-1 text-ink tabular-nums">{session.scope_config.max_sources}</dd>
-                </div>
-                <div>
-                  <dt className="text-xs font-medium text-ink-muted">Max gap-search rounds</dt>
-                  <dd className="mt-1 text-ink tabular-nums">
-                    {session.scope_config.max_gap_search_rounds}
-                  </dd>
-                </div>
-              </dl>
+          <div className="space-y-6">
+            <Card>
+              <CardHeader>
+                <SectionTitle>Session scope</SectionTitle>
+              </CardHeader>
+              <CardBody>
+                <dl className="grid gap-x-8 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+                  <div>
+                    <dt className="text-xs font-medium text-ink-muted">Source types</dt>
+                    <dd className="mt-1 capitalize text-ink">
+                      {session.scope_config.source_types.join(', ') || 'Not specified'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-medium text-ink-muted">Date range</dt>
+                    <dd className="mt-1 text-ink tabular-nums">
+                      {session.scope_config.date_from || 'Any'} –{' '}
+                      {session.scope_config.date_to || 'Present'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-medium text-ink-muted">Max sources</dt>
+                    <dd className="mt-1 text-ink tabular-nums">
+                      {session.scope_config.max_sources}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-medium text-ink-muted">Max gap-search rounds</dt>
+                    <dd className="mt-1 text-ink tabular-nums">
+                      {session.scope_config.max_gap_search_rounds}
+                    </dd>
+                  </div>
+                </dl>
 
-              {session.current_stage && (
-                <p className="mt-5 border-t border-border-subtle pt-4 text-xs text-ink-muted">
-                  Current stage: <span className="font-mono text-ink">{session.current_stage}</span>
-                </p>
-              )}
+                {session.current_stage && (
+                  <p className="mt-5 border-t border-border-subtle pt-4 text-xs text-ink-muted">
+                    Current stage:{' '}
+                    <span className="font-mono text-ink">{session.current_stage}</span>
+                  </p>
+                )}
 
-              <div className="mt-5 border-t border-border-subtle pt-4">
-                <Button
-                  variant={session.status === 'awaiting_approval' ? 'primary' : 'secondary'}
-                  size="sm"
-                  onClick={() => handleTabChange('plan')}
-                  rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
-                >
-                  {session.status === 'awaiting_approval'
-                    ? 'Review & approve research plan'
-                    : 'View research plan'}
-                </Button>
-              </div>
-            </CardBody>
-          </Card>
+                <div className="mt-5 border-t border-border-subtle pt-4">
+                  <Button
+                    variant={session.status === 'awaiting_approval' ? 'primary' : 'secondary'}
+                    size="sm"
+                    onClick={() => handleTabChange('plan')}
+                    rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
+                  >
+                    {session.status === 'awaiting_approval'
+                      ? 'Review & approve research plan'
+                      : 'View research plan'}
+                  </Button>
+                </div>
+              </CardBody>
+            </Card>
+
+            <ProgressPanel
+              sessionId={session.id}
+              sessionStatus={session.status}
+              onSyncSession={() => {
+                void queryClient.invalidateQueries({
+                  queryKey: queryKeys.sessions.detail(session.id),
+                });
+              }}
+              onEventReceived={(event) => {
+                if (
+                  event.event_type === 'source.added' ||
+                  event.event_type === 'passage.extracted' ||
+                  event.event_type === 'gap_search.completed'
+                ) {
+                  void queryClient.invalidateQueries({
+                    queryKey: queryKeys.sessions.sources(session.id),
+                  });
+                } else if (
+                  event.event_type === 'claim.extracted' ||
+                  event.event_type === 'claim.verified'
+                ) {
+                  void queryClient.invalidateQueries({
+                    queryKey: queryKeys.sessions.claims(session.id),
+                  });
+                } else if (
+                  event.event_type === 'report.generated' ||
+                  event.event_type === 'session.completed' ||
+                  event.event_type === 'session.failed'
+                ) {
+                  void queryClient.invalidateQueries({
+                    queryKey: queryKeys.sessions.detail(session.id),
+                  });
+                  void queryClient.invalidateQueries({
+                    queryKey: queryKeys.sessions.report(session.id),
+                  });
+                }
+              }}
+            />
+          </div>
         ) : activeTab === 'plan' ? (
           <PlanReviewPanel sessionId={session.id} />
         ) : activeTab === 'sources' ? (
