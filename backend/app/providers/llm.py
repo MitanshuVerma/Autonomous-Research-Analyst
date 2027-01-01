@@ -185,13 +185,24 @@ _UNSUPPORTED_SCHEMA_KEYS: frozenset[str] = frozenset(
 
 
 def _strip_unsupported_schema_keys(node: Any) -> Any:
-    """Remove JSON Schema keywords rejected or over-constrained by Gemini responseJsonSchema."""
+    """Remove JSON Schema keywords rejected or over-constrained by Gemini responseJsonSchema.
+
+    Preserves user-defined field names inside ``properties`` and ``$defs`` dicts
+    (for example, a model property literally named ``title``).
+    """
     if isinstance(node, dict):
-        return {
-            key: _strip_unsupported_schema_keys(value)
-            for key, value in node.items()
-            if key not in _UNSUPPORTED_SCHEMA_KEYS
-        }
+        result: dict[str, Any] = {}
+        for key, value in node.items():
+            if key in _UNSUPPORTED_SCHEMA_KEYS:
+                continue
+            if key in {"properties", "$defs"} and isinstance(value, dict):
+                result[key] = {
+                    prop_name: _strip_unsupported_schema_keys(prop_schema)
+                    for prop_name, prop_schema in value.items()
+                }
+            else:
+                result[key] = _strip_unsupported_schema_keys(value)
+        return result
     if isinstance(node, list):
         return [_strip_unsupported_schema_keys(item) for item in node]
     return node

@@ -52,3 +52,12 @@ export interface ResearchReportResponse {
   model_name?: string | null;
   prompt_version?: string | null;
 }
+
+export interface EditReportRequest {
+  instruction: string;
+}
+
+export interface EditReportResponse {
+  report: ResearchReportResponse;
+  edit_summary: string;
+}

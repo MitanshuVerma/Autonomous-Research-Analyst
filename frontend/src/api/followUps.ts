@@ -89,3 +89,63 @@ export async function exportReportMarkdown(
 
   return { filename, markdown };
 }
+
+export interface ExportPdfResult {
+  filename: string;
+  blob: Blob;
+}
+
+export async function exportReportPdf(
+  sessionId: string,
+  signal?: AbortSignal,
+): Promise<ExportPdfResult> {
+  const url = `${getApiBaseUrl()}/api/v1/sessions/${encodeURIComponent(sessionId)}/export.pdf`;
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: 'GET',
+      headers: { Accept: 'application/pdf' },
+      signal,
+    });
+  } catch (err) {
+    throw new ApiError({
+      status: 0,
+      code: 'NETWORK_ERROR',
+      message: err instanceof Error ? err.message : 'Network error',
+    });
+  }
+
+  if (!response.ok) {
+    let message = '';
+    let code = 'EXPORT_FAILED';
+    try {
+      const json = (await response.json()) as { message?: string; code?: string };
+      message = json.message ?? '';
+      code = json.code ?? code;
+    } catch {
+      message = await response.text().catch(() => '');
+    }
+
+    throw new ApiError({
+      status: response.status,
+      code,
+      message: message || `PDF export failed with status ${response.status}`,
+      userMessage:
+        response.status === 404
+          ? 'No report is available to export as PDF yet for this session.'
+          : undefined,
+    });
+  }
+
+  const blob = await response.blob();
+  const rawFilename = parseFilenameFromHeader(
+    response.headers.get('Content-Disposition'),
+    sessionId,
+  );
+  const filename = rawFilename.endsWith('.pdf')
+    ? rawFilename
+    : `veritas-report-${sessionId.replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;
+
+  return { filename, blob };
+}

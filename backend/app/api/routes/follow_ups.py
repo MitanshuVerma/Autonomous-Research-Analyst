@@ -1,4 +1,4 @@
-"""REST routes for grounded follow-up Q&A and Markdown report export (P1)."""
+"""REST routes for grounded follow-up Q&A and Markdown/PDF report export."""
 
 from uuid import UUID
 
@@ -10,6 +10,7 @@ from app.db.session import get_db_session
 from app.schemas.common import ErrorResponse
 from app.schemas.follow_up import AskFollowUpRequest, AskFollowUpResponse
 from app.services.follow_up import answer_follow_up_question
+from app.services.pdf_export import render_report_pdf
 from app.services.report_generation import get_latest_report
 
 router = APIRouter(tags=["follow-ups"])
@@ -53,6 +54,30 @@ async def export_report_markdown(
     return Response(
         content=report.markdown_fallback,
         media_type="text/markdown; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+        },
+    )
+
+
+@router.get(
+    "/sessions/{session_id}/export.pdf",
+    responses={
+        status.HTTP_404_NOT_FOUND: {"model": ErrorResponse},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ErrorResponse},
+    },
+)
+async def export_report_pdf(
+    session_id: UUID,
+    db: AsyncSession = Depends(get_db_session),
+) -> Response:
+    """Download the latest versioned report rendered as a formatted PDF."""
+    report = await get_latest_report(db, session_id=session_id)
+    pdf_bytes = render_report_pdf(report)
+    filename = f"veritas-report-{session_id}.pdf"
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
         headers={
             "Content-Disposition": f'attachment; filename="{filename}"',
         },

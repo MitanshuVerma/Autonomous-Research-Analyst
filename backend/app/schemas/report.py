@@ -67,3 +67,41 @@ class ReportResponse(BaseModel):
     markdown_fallback: str
     model_name: str | None = None
     prompt_version: str | None = None
+
+
+class EditReportRequest(BaseModel):
+    """User instruction to alter the current research report with Gemini."""
+
+    instruction: str = Field(min_length=3, max_length=2000)
+
+
+class LLMReportEditBlock(BaseModel):
+    """Block produced by the Gemini report editor (validated before persistence)."""
+
+    block_type: Literal["paragraph", "claim"]
+    text: str
+    claim_id: str | None = None
+    source_ids: list[str] = Field(default_factory=list)
+
+
+class LLMReportEditSection(BaseModel):
+    """Section produced by the Gemini report editor."""
+
+    kind: ReportSectionKind
+    title: str
+    blocks: list[LLMReportEditBlock]
+
+
+class LLMReportEditDraft(BaseModel):
+    """Schema-constrained JSON output returned by Gemini when altering a report."""
+
+    title: str
+    edit_summary: str
+    sections: list[LLMReportEditSection]
+
+
+class EditReportResponse(BaseModel):
+    """Response payload for POST /api/v1/sessions/{session_id}/report/edit."""
+
+    report: ReportResponse
+    edit_summary: str

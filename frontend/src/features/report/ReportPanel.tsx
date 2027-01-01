@@ -7,12 +7,13 @@ import { getReport } from '@/api/reports';
 import { EmptyState, ErrorState } from '@/components/feedback';
 import { AccessStatusBadge, Badge, Skeleton, SkeletonText } from '@/components/ui';
 import { EvidenceInspectorDrawer } from '@/features/evidence-inspector';
-import { ExportMarkdownButton, FollowUpPanel } from '@/features/follow-up';
+import { ExportMarkdownButton, ExportPdfButton, FollowUpPanel } from '@/features/follow-up';
 import { getSafeExternalUrl } from '@/lib/url';
 import type { AggregateClaimStatus } from '@/types/api';
 import type { ClaimDetailResponse } from '@/types/claim';
 import type { ReportReference, ReportSection, ReportSectionKind } from '@/types/report';
 import { ReportBlockButton } from './ReportBlockButton';
+import { ReportEditorBar } from './ReportEditorBar';
 
 const SECTION_ORDER: ReportSectionKind[] = [
   'executive_summary',
@@ -133,7 +134,10 @@ export function ReportPanel({ sessionId }: { sessionId: string }) {
             <h2 className="font-serif text-[1.65rem] font-normal leading-[1.2] tracking-[-0.02em] text-ink sm:text-[1.9rem]">
               {report.title}
             </h2>
-            <ExportMarkdownButton sessionId={sessionId} />
+            <div className="flex flex-wrap items-start gap-2.5">
+              <ExportMarkdownButton sessionId={sessionId} />
+              <ExportPdfButton sessionId={sessionId} />
+            </div>
           </div>
           <p className="text-sm leading-relaxed text-ink-secondary">{report.research_question}</p>
 
@@ -156,6 +160,8 @@ export function ReportPanel({ sessionId }: { sessionId: string }) {
             </span>
           </p>
         </header>
+
+        <ReportEditorBar sessionId={sessionId} />
 
         {hasStructuredSections ? (
           <div className="space-y-8">
