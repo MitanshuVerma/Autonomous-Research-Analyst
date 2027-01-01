@@ -9,7 +9,9 @@ from app.core.enums import AggregateClaimStatus
 from app.db.session import get_db_session
 from app.schemas.claim import ClaimResponse
 from app.schemas.common import ErrorResponse
+from app.schemas.evidence import ClaimDetailResponse
 from app.services.claim_extraction import list_session_claims
+from app.services.verification import get_claim_detail
 
 router = APIRouter(tags=["claims"])
 
@@ -51,3 +53,20 @@ async def read_session_claims(
         )
         for claim in claims
     ]
+
+
+@router.get(
+    "/claims/{claim_id}",
+    response_model=ClaimDetailResponse,
+    responses={
+        status.HTTP_404_NOT_FOUND: {"model": ErrorResponse},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ErrorResponse},
+    },
+)
+async def read_claim_detail(
+    claim_id: UUID,
+    include_history: bool = Query(default=False),
+    db: AsyncSession = Depends(get_db_session),
+) -> ClaimDetailResponse:
+    """Return claim verification status, rationale, and linked evidence passages."""
+    return await get_claim_detail(db, claim_id=claim_id, include_history=include_history)
