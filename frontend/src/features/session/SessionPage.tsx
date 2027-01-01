@@ -19,6 +19,7 @@ import {
 } from '@/components/ui';
 import { ClaimsPanel } from '@/features/claims';
 import { PlanReviewPanel } from '@/features/plan-review';
+import { ReportPanel } from '@/features/report';
 import { SourcesPanel } from '@/features/sources';
 import { EASE_OUT } from '@/lib/motion';
 import { SessionHeader } from './SessionHeader';
@@ -228,6 +229,8 @@ export function SessionPage({
           />
         ) : activeTab === 'claims' ? (
           <ClaimsPanel sessionId={session.id} />
+        ) : activeTab === 'report' ? (
+          <ReportPanel sessionId={session.id} />
         ) : (
           <EmptyState
             title={`${sectionLabel ?? 'This section'} is queued for a later phase`}

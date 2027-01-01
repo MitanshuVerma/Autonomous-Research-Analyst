@@ -1,5 +1,6 @@
 import type { ClaimDetailResponse, ClaimsResponse } from '@/types/claim';
 import type { ApprovePlanResponse, ResearchPlan, UpdatePlanRequest } from '@/types/plan';
+import type { ResearchReportResponse } from '@/types/report';
 import type { CreateSessionRequest, ResearchSession } from '@/types/session';
 import type { SourcesResponse } from '@/types/source';
 import { ApiError } from './client';
@@ -794,4 +795,165 @@ export async function mockGetClaimDetail(claimId: string): Promise<ClaimDetailRe
     });
   }
   return found;
+}
+
+export async function mockGetReport(sessionId: string): Promise<ResearchReportResponse> {
+  const now = new Date().toISOString();
+  return {
+    id: `rpt-${sessionId}-1`,
+    session_id: sessionId,
+    title: 'RAG vs. Fine-Tuning for Enterprise Question Answering',
+    research_question:
+      'When is retrieval-augmented generation (RAG) preferable to fine-tuning for enterprise question answering, and what trade-offs should a team consider?',
+    version: 1,
+    generated_at: now,
+    model_name: 'mock-writer',
+    prompt_version: 'v1',
+    sections: [
+      {
+        id: 'sec-exec',
+        kind: 'executive_summary',
+        title: 'Executive summary',
+        blocks: [
+          {
+            id: 'blk-exec-1',
+            block_type: 'paragraph',
+            text: 'Based on the bounded set of collected passages, retrieval-augmented generation (RAG) is strongest when enterprise knowledge changes frequently and answers must remain traceable to external documents. Fine-tuning remains relevant when shaping response style or task behavior, though claims of universal elimination of hallucinations or lower infrastructure complexity are disputed or contradicted by the collected sources.',
+          },
+        ],
+      },
+      {
+        id: 'sec-scope',
+        kind: 'scope_method',
+        title: 'Scope & verification method',
+        blocks: [
+          {
+            id: 'blk-scope-1',
+            block_type: 'paragraph',
+            text: 'Sources were collected across academic (arXiv, Semantic Scholar) and web providers within the configured round budget (initial round 0 plus up to 2 bounded follow-up gap rounds). Semantic Scholar returned a partial rate-limit error. Each factual claim below links strictly by stable claim_id to the stored passages checked by the verifier.',
+          },
+        ],
+      },
+      {
+        id: 'sec-findings',
+        kind: 'findings',
+        title: 'Key findings',
+        blocks: [
+          {
+            id: 'blk-find-1',
+            block_type: 'claim',
+            claim_id: `clm-${sessionId}-1`,
+            claim_status: 'supported',
+            source_ids: [`src-${sessionId}-1`, `src-${sessionId}-2`],
+            sub_question_id: 'sq_01',
+            text: 'Retrieval-augmented generation allows knowledge updates by refreshing the external index without retraining the base model weights.',
+          },
+          {
+            id: 'blk-find-2',
+            block_type: 'claim',
+            claim_id: `clm-${sessionId}-4`,
+            claim_status: 'contradicted',
+            source_ids: [`src-${sessionId}-2`],
+            sub_question_id: 'sq_02',
+            text: 'Fine-tuning does not guarantee lower infrastructure complexity than RAG; collected evidence notes recurring dataset curation and retraining overhead for keeping fine-tuned weights current.',
+          },
+          {
+            id: 'blk-find-3',
+            block_type: 'claim',
+            claim_id: `clm-${sessionId}-5`,
+            claim_status: 'unsupported',
+            source_ids: [`src-${sessionId}-2`],
+            sub_question_id: 'sq_03',
+            text: 'A claim that hybrid RAG reduces annual enterprise LLM operating expenditure by exactly 47% is unsupported by the collected sources.',
+          },
+        ],
+      },
+      {
+        id: 'sec-disagree',
+        kind: 'agreements_disagreements',
+        title: 'Agreements & disagreements',
+        blocks: [
+          {
+            id: 'blk-dis-1',
+            block_type: 'claim',
+            claim_id: `clm-${sessionId}-2`,
+            claim_status: 'disputed',
+            source_ids: [`src-${sessionId}-1`, `src-${sessionId}-2`],
+            sub_question_id: 'sq_02',
+            text: 'Whether RAG eliminates hallucinations across all enterprise domains is disputed: full-text benchmark results show more factual outputs than parametric baselines, while comparative abstract evidence reports residual errors when retrieved passages are incomplete.',
+          },
+        ],
+      },
+      {
+        id: 'sec-gaps',
+        kind: 'gaps_limitations',
+        title: 'Evidence gaps & limitations',
+        blocks: [
+          {
+            id: 'blk-gap-1',
+            block_type: 'paragraph',
+            text: 'One source was accessible only at the abstract level and one web source at the metadata level. Follow-up round 2 stopped early with no useful new evidence for production total-cost benchmarks, so the findings below do not represent complete literature coverage.',
+          },
+          {
+            id: 'blk-gap-2',
+            block_type: 'claim',
+            claim_id: `clm-${sessionId}-3`,
+            claim_status: 'needs_review',
+            source_ids: [`src-${sessionId}-3`],
+            sub_question_id: 'sq_03',
+            text: 'Vector index maintenance and reranking can dominate end-to-end serving latency for small fine-tuned models (pending full-text verification).',
+          },
+        ],
+      },
+      {
+        id: 'sec-conc',
+        kind: 'conclusion',
+        title: 'Conclusion',
+        blocks: [
+          {
+            id: 'blk-conc-1',
+            block_type: 'paragraph',
+            text: 'Teams evaluating RAG versus fine-tuning should prioritize RAG when document freshness and passage-level traceability are critical, while explicitly accounting for retrieval quality, index operations, and unverified cost assumptions.',
+          },
+        ],
+      },
+    ],
+    references: [
+      {
+        source_id: `src-${sessionId}-1`,
+        citation_key: '[1]',
+        title: 'Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks',
+        authors: ['Patrick Lewis', 'Ethan Perez', 'Aleksandra Piktus', 'et al.'],
+        publication_date: '2020-05-22',
+        venue: 'NeurIPS',
+        canonical_url: 'https://arxiv.org/abs/2005.11401',
+        access_status: 'full_text_accessible',
+        providers: ['arxiv', 'semantic_scholar'],
+      },
+      {
+        source_id: `src-${sessionId}-2`,
+        citation_key: '[2]',
+        title: 'Fine-Tuning or Retrieval? Comparing Knowledge Injection in LLMs',
+        authors: ['Oded Ovadia', 'Menachem Brief', 'Moshik Mishaeli', 'Oren Elisha'],
+        publication_date: '2024-01-08',
+        venue: 'arXiv preprint',
+        canonical_url: 'https://arxiv.org/abs/2312.05934',
+        access_status: 'abstract_only',
+        providers: ['arxiv'],
+      },
+      {
+        source_id: `src-${sessionId}-3`,
+        citation_key: '[3]',
+        title: 'Production Evaluation Notes: Cost & Latency Trade-offs in Enterprise QA',
+        authors: [],
+        publication_date: null,
+        venue: 'Technical documentation',
+        canonical_url: 'https://example.org/enterprise-rag-notes',
+        access_status: 'metadata_only',
+        providers: ['web'],
+      },
+    ],
+    markdown_fallback:
+      '# RAG vs. Fine-Tuning for Enterprise Question Answering\n\nFallback Markdown representation.',
+  };
 }
