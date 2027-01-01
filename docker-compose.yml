@@ -1,0 +1,33 @@
+# Veritas Research — Local Development Database (PostgreSQL 16 + pgvector)
+#
+# Quick start commands:
+#   1. Copy env template:   cp .env.example .env   (then set POSTGRES_PASSWORD & DATABASE_URL)
+#   2. Start Postgres:      docker compose up -d postgres
+#   3. Run migrations:      cd backend && uv run alembic upgrade head
+#   4. Start backend API:   cd backend && uv run uvicorn app.main:app --reload --port 8000
+#   5. Run backend tests:   cd backend && uv run pytest
+#   6. Start frontend app:  cd frontend && npm install && npm run dev
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: veritas-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-veritas_research}
+      POSTGRES_USER: ${POSTGRES_USER:-veritas}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env before starting postgres}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-veritas} -d $${POSTGRES_DB:-veritas_research}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+volumes:
+  postgres_data:
+    name: veritas_postgres_data
