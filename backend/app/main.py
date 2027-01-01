@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import __version__
 from app.api.routes.claims import router as claims_router
 from app.api.routes.events import router as events_router
+from app.api.routes.follow_ups import router as follow_ups_router
 from app.api.routes.health import router as health_router
 from app.api.routes.plans import router as plans_router
 from app.api.routes.reports import router as reports_router
@@ -82,6 +83,7 @@ def create_app(
     api_v1.include_router(claims_router)
     api_v1.include_router(reports_router)
     api_v1.include_router(events_router)
+    api_v1.include_router(follow_ups_router)
     application.include_router(api_v1)
 
     return application
