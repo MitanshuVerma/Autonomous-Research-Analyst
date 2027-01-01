@@ -266,7 +266,85 @@ export async function mockGetSources(sessionId: string): Promise<SourcesResponse
         result_count: 1,
         error_code: null,
       },
+      {
+        id: `sr-${sessionId}-4`,
+        sub_question_id: 'sq_02',
+        provider: 'arxiv',
+        query: 'RAG hallucination empirical comparison enterprise',
+        round_number: 1,
+        status: 'completed',
+        result_count: 1,
+        error_code: null,
+      },
+      {
+        id: `sr-${sessionId}-5`,
+        sub_question_id: 'sq_03',
+        provider: 'web',
+        query: 'audited enterprise RAG TCO production benchmark',
+        round_number: 2,
+        status: 'completed',
+        result_count: 0,
+        error_code: null,
+      },
     ],
+    gap_search_summary: {
+      ran: true,
+      max_rounds: 2,
+      rounds_completed: 2,
+      stop_reason: 'no_new_evidence',
+      stopped_early: true,
+      rounds: [
+        {
+          round_number: 0,
+          queries: [
+            'RAG vs fine-tuning dynamic knowledge update',
+            'RAG hallucination grounding evaluation',
+            'enterprise RAG vs fine-tuning latency cost',
+          ],
+          note: 'Initial search round run from the approved research plan.',
+        },
+        {
+          round_number: 1,
+          triggered_by_gap_ids: [`gap-${sessionId}-1`],
+          trigger_reason:
+            'Semantic Scholar rate limit left sq_02 with insufficient hallucination comparison evidence.',
+          queries: ['RAG hallucination empirical comparison enterprise'],
+          new_sources_found: 1,
+          new_passages_found: 2,
+        },
+        {
+          round_number: 2,
+          triggered_by_gap_ids: [`gap-${sessionId}-2`],
+          trigger_reason: 'No accessible full-text production cost or TCO benchmarks for sq_03.',
+          queries: ['audited enterprise RAG TCO production benchmark'],
+          new_sources_found: 0,
+          new_passages_found: 0,
+          stopped_early: true,
+          stop_reason: 'no_new_evidence',
+        },
+      ],
+      gaps: [
+        {
+          id: `gap-${sessionId}-1`,
+          sub_question_id: 'sq_02',
+          description: 'Need comparative hallucination evidence after partial provider rate limit.',
+          status: 'partially_resolved',
+          trigger_round: 0,
+          resolution_note:
+            'Follow-up round 1 added one comparative preprint (abstract-only access).',
+        },
+        {
+          id: `gap-${sessionId}-2`,
+          sub_question_id: 'sq_03',
+          description:
+            'Missing audited production TCO and serving-latency benchmarks distinguishing RAG from small fine-tuned models.',
+          status: 'unresolved',
+          trigger_round: 1,
+          resolution_note:
+            'Follow-up round 2 returned no useful new evidence; remains open as a study limitation.',
+        },
+      ],
+    },
     sources: [
       {
         id: `src-${sessionId}-1`,

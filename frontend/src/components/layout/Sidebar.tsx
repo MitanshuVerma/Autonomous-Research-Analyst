@@ -1,7 +1,6 @@
 import {
   CircleAlert,
   FileText,
-  Library,
   Loader2,
   PanelLeft,
   PanelLeftClose,
@@ -278,22 +277,6 @@ export function Sidebar({
           <SquarePen className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>New research</span>
         </NavLink>
-
-        <NavLink
-          to="/design-system"
-          onClick={onNavigate}
-          className={({ isActive }) =>
-            cn(
-              'flex min-h-9 items-center gap-2.5 rounded-[5px] px-2.5 py-1.5 text-sm no-underline transition-colors duration-150',
-              isActive
-                ? 'bg-white/[0.08] font-medium text-ink'
-                : 'text-ink-secondary hover:bg-white/[0.05] hover:text-ink',
-            )
-          }
-        >
-          <Library className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>UI components</span>
-        </NavLink>
       </div>
 
       {/* Inline filter box */}
@@ -462,22 +445,6 @@ export function Sidebar({
               >
                 <FileText className="h-[18px] w-[18px]" aria-hidden="true" />
               </button>
-
-              <NavLink
-                to="/design-system"
-                aria-label="UI components"
-                title="UI components"
-                className={({ isActive }) =>
-                  cn(
-                    'inline-flex h-9 w-9 items-center justify-center rounded-[5px] transition-colors duration-150',
-                    isActive
-                      ? 'bg-white/[0.1] text-ink'
-                      : 'text-ink-secondary hover:bg-white/[0.08] hover:text-ink',
-                  )
-                }
-              >
-                <Library className="h-[18px] w-[18px]" aria-hidden="true" />
-              </NavLink>
             </div>
 
             <div className="w-full px-1">

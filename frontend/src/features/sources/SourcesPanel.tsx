@@ -6,6 +6,7 @@ import { queryKeys } from '@/api/queryKeys';
 import { getSources } from '@/api/sources';
 import { EmptyState, ErrorState } from '@/components/feedback';
 import { SectionTitle, Skeleton, SkeletonText } from '@/components/ui';
+import { GapSearchPanel } from '@/features/gaps';
 import { PassageViewerDrawer } from '@/features/passages';
 import { SOURCE_ACCESS_STATUSES, type SourceAccessStatus } from '@/types/api';
 import type { SourceRecord } from '@/types/source';
@@ -14,7 +15,13 @@ import { SourceCard } from './SourceCard';
 
 type SortOption = 'date_desc' | 'date_asc' | 'title_asc';
 
-export function SourcesPanel({ sessionId }: { sessionId: string }) {
+export function SourcesPanel({
+  sessionId,
+  maxGapSearchRounds = 2,
+}: {
+  sessionId: string;
+  maxGapSearchRounds?: number;
+}) {
   const [accessFilter, setAccessFilter] = useState<SourceAccessStatus | 'all'>('all');
   const [providerFilter, setProviderFilter] = useState<string>('all');
   const [sortBy, setSortBy] = useState<SortOption>('date_desc');
@@ -84,12 +91,23 @@ export function SourcesPanel({ sessionId }: { sessionId: string }) {
     );
   }
 
-  const { sources, search_runs: searchRuns = [], total_count: totalCount } = sourcesQuery.data;
+  const {
+    sources,
+    search_runs: searchRuns = [],
+    gap_search_summary: gapSearchSummary,
+    total_count: totalCount,
+  } = sourcesQuery.data;
   const displayedTotal = typeof totalCount === 'number' ? totalCount : sources.length;
 
   return (
     <div className="space-y-6">
       <SearchRunsSummary runs={searchRuns} />
+
+      <GapSearchPanel
+        summary={gapSearchSummary}
+        searchRuns={searchRuns}
+        maxGapSearchRounds={maxGapSearchRounds}
+      />
 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>

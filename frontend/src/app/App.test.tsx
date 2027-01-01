@@ -84,7 +84,7 @@ describe('App shell & collapsible sidebar (Phase 2)', () => {
     });
   });
 
-  it('renders design system preview route and opens mobile sidebar drawer', async () => {
+  it('opens mobile sidebar drawer', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue(
@@ -95,9 +95,8 @@ describe('App shell & collapsible sidebar (Phase 2)', () => {
       ),
     );
 
-    renderApp('/design-system');
+    renderApp('/');
 
-    expect(screen.getByRole('heading', { name: 'UI component primitives' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Open navigation menu' }));
     expect(
       screen.getByRole('complementary', { name: 'Mobile research sidebar' }),

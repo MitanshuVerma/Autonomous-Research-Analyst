@@ -2,7 +2,6 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AppShell } from '@/components/layout';
 import { ResearchHomePage } from '@/features/research-home';
 import { SessionPage } from '@/features/session';
-import { ComponentPreviewPage } from '@/pages/ComponentPreviewPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 
 export function AppRouter() {
@@ -11,7 +10,6 @@ export function AppRouter() {
       <Routes>
         <Route element={<AppShell />}>
           <Route path="/" element={<ResearchHomePage />} />
-          <Route path="/design-system" element={<ComponentPreviewPage />} />
           <Route path="/sessions/:sessionId" element={<SessionPage activeTab="overview" />} />
           <Route
             path="/sessions/:sessionId/plan"

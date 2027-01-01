@@ -1,4 +1,5 @@
 import type { PassageType, SourceAccessStatus } from './api';
+import type { GapSearchSummary } from './gap';
 
 export interface SourcePassage {
   id: string;
@@ -56,5 +57,6 @@ export interface SourceRecord {
 export interface SourcesResponse {
   sources: SourceRecord[];
   search_runs?: SearchRunRecord[];
+  gap_search_summary?: GapSearchSummary | null;
   total_count?: number | null;
 }

@@ -222,7 +222,10 @@ export function SessionPage({
         ) : activeTab === 'plan' ? (
           <PlanReviewPanel sessionId={session.id} />
         ) : activeTab === 'sources' ? (
-          <SourcesPanel sessionId={session.id} />
+          <SourcesPanel
+            sessionId={session.id}
+            maxGapSearchRounds={session.scope_config.max_gap_search_rounds}
+          />
         ) : activeTab === 'claims' ? (
           <ClaimsPanel sessionId={session.id} />
         ) : (
