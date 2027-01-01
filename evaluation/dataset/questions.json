@@ -1,0 +1,79 @@
+{
+  "dataset_version": "1.0.0",
+  "description": "12 representative student academic/technical research questions for Veritas Research evaluation. q_01 is the exact demo question.",
+  "questions": [
+    {
+      "id": "q_01",
+      "split": "eval",
+      "domain": "llm_systems",
+      "question": "When is retrieval-augmented generation (RAG) preferable to fine-tuning for enterprise question answering, and what trade-offs should a team consider?",
+      "is_demo_question": true
+    },
+    {
+      "id": "q_02",
+      "split": "dev",
+      "domain": "llm_systems",
+      "question": "How do hybrid lexical-semantic retrieval pipelines compare to dense-only retrieval for technical documentation QA?"
+    },
+    {
+      "id": "q_03",
+      "split": "eval",
+      "domain": "software_engineering",
+      "question": "What empirical evidence exists on whether LLM-assisted code review reduces production defects compared to manual review alone?"
+    },
+    {
+      "id": "q_04",
+      "split": "dev",
+      "domain": "ml_efficiency",
+      "question": "What accuracy and latency trade-offs occur when applying 4-bit quantization to instruction-tuned language models?"
+    },
+    {
+      "id": "q_05",
+      "split": "eval",
+      "domain": "hci_education",
+      "question": "How does AI tutoring affect short-term problem solving versus long-term conceptual retention in undergraduate computer science courses?"
+    },
+    {
+      "id": "q_06",
+      "split": "eval",
+      "domain": "databases",
+      "question": "When do approximate nearest-neighbor vector indexes (HNSW vs IVF) justify their memory overhead over exact search?"
+    },
+    {
+      "id": "q_07",
+      "split": "dev",
+      "domain": "security",
+      "question": "Which prompt-injection defenses have been empirically evaluated against indirect attacks in tool-using LLM agents, and what bypasses remain?"
+    },
+    {
+      "id": "q_08",
+      "split": "eval",
+      "domain": "distributed_systems",
+      "question": "What trade-offs distinguish event-sourced architectures from state-based CRUD persistence for audit-heavy web applications?"
+    },
+    {
+      "id": "q_09",
+      "split": "eval",
+      "domain": "nlp_evaluation",
+      "question": "How reliable are LLM-as-a-judge benchmarks compared to human annotators for grading factual grounding and citation support?"
+    },
+    {
+      "id": "q_10",
+      "split": "dev",
+      "domain": "ml_training",
+      "question": "Under what dataset-size and domain-shift conditions does LoRA match or underperform full parameter fine-tuning?"
+    },
+    {
+      "id": "q_11",
+      "split": "eval",
+      "domain": "systems_performance",
+      "question": "How do KV-cache compression methods affect long-context recall and serving throughput in transformer inference?"
+    },
+    {
+      "id": "q_12",
+      "split": "eval",
+      "domain": "web_accessibility",
+      "question": "What measurable usability gaps remain in automated accessibility checkers compared to manual screen-reader audits?"
+    }
+  ]
+}

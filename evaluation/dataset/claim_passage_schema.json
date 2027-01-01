@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Veritas Claim-Passage Evaluation Item",
+  "type": "object",
+  "required": [
+    "dataset_version",
+    "item_id",
+    "question_id",
+    "source_id",
+    "source_url",
+    "access_status",
+    "passage_text",
+    "passage_locator",
+    "claim_text",
+    "case_type",
+    "annotation_status",
+    "original_labels",
+    "adjudicated_label"
+  ],
+  "properties": {
+    "dataset_version": { "type": "string" },
+    "item_id": { "type": "string" },
+    "question_id": { "type": "string" },
+    "source_id": { "type": "string" },
+    "source_url": { "type": ["string", "null"] },
+    "access_status": {
+      "enum": ["metadata_only", "abstract_only", "full_text_accessible", "inaccessible"]
+    },
+    "passage_text": { "type": "string" },
+    "passage_locator": { "type": ["string", "null"] },
+    "claim_text": { "type": "string" },
+    "case_type": {
+      "enum": [
+        "direct_support",
+        "contradiction",
+        "mentions_only",
+        "unrelated",
+        "unclear",
+        "hard_negative",
+        "overgeneralized",
+        "scope_mismatch",
+        "abstract_only",
+        "conflicting_findings"
+      ]
+    },
+    "annotation_status": {
+      "enum": ["pending_human_review", "annotated", "adjudicated"]
+    },
+    "original_labels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["reviewer", "label"],
+        "properties": {
+          "reviewer": { "type": "string" },
+          "label": {
+            "enum": ["supports", "contradicts", "mentions_only", "unrelated", "unclear"]
+          },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "adjudicated_label": {
+      "enum": ["supports", "contradicts", "mentions_only", "unrelated", "unclear", null]
+    },
+    "adjudicated_by": { "type": ["string", "null"] },
+    "disagreement_note": { "type": ["string", "null"] },
+    "review_time_seconds": { "type": ["number", "null"] }
+  }
+}
