@@ -17,7 +17,7 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-from app.core.enums import AggregateClaimStatus, SourceAccessStatus
+from app.core.enums import SourceAccessStatus
 from app.schemas.report import ReportResponse
 
 _CTRL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
@@ -27,14 +27,6 @@ _INK_SECONDARY = colors.HexColor("#374151")
 _INK_MUTED = colors.HexColor("#6B7280")
 _BORDER = colors.HexColor("#D1D5DB")
 _CALLOUT_BG = colors.HexColor("#F3F4F6")
-
-_STATUS_COLORS: dict[AggregateClaimStatus, tuple[colors.Color, colors.Color]] = {
-    AggregateClaimStatus.SUPPORTED: (colors.HexColor("#065F46"), colors.HexColor("#ECFDF5")),
-    AggregateClaimStatus.CONTRADICTED: (colors.HexColor("#991B1B"), colors.HexColor("#FEF2F2")),
-    AggregateClaimStatus.DISPUTED: (colors.HexColor("#92400E"), colors.HexColor("#FFFBEB")),
-    AggregateClaimStatus.UNSUPPORTED: (colors.HexColor("#374151"), colors.HexColor("#F3F4F6")),
-    AggregateClaimStatus.NEEDS_REVIEW: (colors.HexColor("#1E40AF"), colors.HexColor("#EFF6FF")),
-}
 
 
 def _safe_text(text: str | None) -> str:
@@ -199,33 +191,14 @@ def render_report_pdf(report: ReportResponse) -> bytes:
     for section in report.sections:
         story.append(Paragraph(_safe_text(section.title), section_style))
         for block in section.blocks:
-            if block.block_type == "claim" and block.claim_status is not None:
-                fg, bg = _STATUS_COLORS.get(block.claim_status, (_INK_SECONDARY, _CALLOUT_BG))
-                label = block.claim_status.value.replace("_", " ").upper()
+            if block.block_type == "claim":
                 cites = " ".join(
                     ref_key_by_id.get(sid, "") for sid in block.source_ids if sid in ref_key_by_id
                 )
                 cite_html = f"  <font color='#4B5563'>{_safe_text(cites)}</font>" if cites else ""
-                inner = (
-                    f"<font color='{fg.hexval()}'><b>[{label}]</b></font> "
-                    f"{_safe_text(block.text)}{cite_html}"
-                )
-                tbl = Table([[Paragraph(inner, claim_style)]], colWidths=[doc.width])
-                tbl.setStyle(
-                    TableStyle(
-                        [
-                            ("BACKGROUND", (0, 0), (-1, -1), bg),
-                            ("LINEBEFORE", (0, 0), (0, -1), 2.5, fg),
-                            ("BOX", (0, 0), (-1, -1), 0.4, _BORDER),
-                            ("LEFTPADDING", (0, 0), (-1, -1), 10),
-                            ("RIGHTPADDING", (0, 0), (-1, -1), 10),
-                            ("TOPPADDING", (0, 0), (-1, -1), 6),
-                            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-                        ]
-                    )
-                )
-                story.append(tbl)
-                story.append(Spacer(1, 6))
+                inner = f"{_safe_text(block.text)}{cite_html}"
+                story.append(Paragraph(inner, claim_style))
+                story.append(Spacer(1, 5))
             else:
                 story.append(Paragraph(_safe_text(block.text), body_style))
 

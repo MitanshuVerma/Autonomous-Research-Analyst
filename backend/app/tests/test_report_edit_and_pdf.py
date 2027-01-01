@@ -182,10 +182,19 @@ async def test_edit_report_with_ai_versions_and_sanitizes_ids() -> None:
         assert second_blk.block_type == "paragraph"  # invalid claim_id downgraded safely
         assert second_blk.claim_id is None
 
-        # PDF export renders valid PDF bytes directly
+        # PDF export renders valid PDF bytes directly without status tags
         pdf_bytes = render_report_pdf(edited.report)
         assert pdf_bytes.startswith(b"%PDF-")
         assert len(pdf_bytes) > 1000
+        import io
+
+        from pypdf import PdfReader
+
+        extracted_pdf_text = "\n".join(
+            page.extract_text() or "" for page in PdfReader(io.BytesIO(pdf_bytes)).pages
+        )
+        assert "[SUPPORTED]" not in extracted_pdf_text
+        assert "Self-attention replaces recurrence" in extracted_pdf_text
 
         # HTTP export.pdf route returns application/pdf
         async def _override_db():
