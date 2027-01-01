@@ -46,6 +46,8 @@ class Settings(BaseSettings):
 
     # Search providers (credentials from env only — never hardcoded)
     arxiv_api_base_url: str = "https://export.arxiv.org/api/query"
+    openalex_api_base_url: str = "https://api.openalex.org"
+    openalex_mailto: str | None = None
     semantic_scholar_api_url: str = "https://api.semanticscholar.org/graph/v1"
     semantic_scholar_api_key: str | None = None
     web_search_provider: Literal["tavily"] = "tavily"
@@ -65,6 +67,7 @@ class Settings(BaseSettings):
     @field_validator(
         "database_url",
         "gemini_api_key",
+        "openalex_mailto",
         "semantic_scholar_api_key",
         "tavily_api_key",
         mode="before",

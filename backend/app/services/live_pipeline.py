@@ -1,14 +1,15 @@
 """Live background research pipeline connecting all Phase 4–9 services."""
 
+import contextlib
 import logging
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.config import Settings
-from app.db.models.evidence import Claim, Source
+from app.db.models.evidence import Claim, Source, SourcePassage
 from app.db.models.session import ResearchPlan, ResearchSession
 from app.db.session import DatabaseManager
 from app.providers.llm import build_llm_provider
@@ -32,6 +33,17 @@ def build_live_stage_hooks(settings: Settings) -> WorkflowStageHooks:
     gap_summary_holder: dict[str, object] = {"summary": None}
 
     async def _search(db: AsyncSession, session: ResearchSession) -> None:
+        existing_sources = (
+            await db.execute(
+                select(func.count()).select_from(Source).where(Source.session_id == session.id)
+            )
+        ).scalar_one()
+        if existing_sources > 0:
+            logger.info(
+                "pipeline.search_skipped_existing_sources",
+                extra={"session_id": str(session.id), "source_count": existing_sources},
+            )
+            return
         await run_search_round(
             db,
             session_id=session.id,
@@ -42,19 +54,39 @@ def build_live_stage_hooks(settings: Settings) -> WorkflowStageHooks:
         )
 
     async def _extract(db: AsyncSession, session: ResearchSession) -> None:
+        existing_source_ids = set(
+            (
+                await db.execute(
+                    select(SourcePassage.source_id)
+                    .where(SourcePassage.session_id == session.id)
+                    .distinct()
+                )
+            )
+            .scalars()
+            .all()
+        )
         sources = list(
             (await db.execute(select(Source).where(Source.session_id == session.id)))
             .scalars()
             .all()
         )
+        ingested_total = len(existing_source_ids)
+        max_live_sources = 15
         for src in sources:
+            if src.id in existing_source_ids:
+                continue
+            if ingested_total >= max_live_sources:
+                break
             try:
-                await ingest_source_passages(
+                summary = await ingest_source_passages(
                     db,
                     source=src,
                     settings=settings,
                     embedding_provider=embedding_provider,
+                    max_passages_per_source=10,
                 )
+                if summary.passage_count > 0:
+                    ingested_total += 1
             except Exception as exc:
                 logger.warning(
                     "pipeline.source_ingest_failed",
@@ -125,13 +157,14 @@ def build_live_stage_hooks(settings: Settings) -> WorkflowStageHooks:
                 settings=settings,
             )
             new_passages = 0
-            for src in summary.sources:
+            for src in summary.sources[:6]:
                 try:
                     ing = await ingest_source_passages(
                         db,
                         source=src,
                         settings=settings,
                         embedding_provider=embedding_provider,
+                        max_passages_per_source=8,
                     )
                     new_passages += ing.passage_count
                 except Exception as exc:
@@ -187,5 +220,6 @@ async def run_live_workflow_in_background(
         )
         return
 
-    async with manager.session() as db:
+    async with contextlib.aclosing(manager.session()) as session_gen:
+        db = await session_gen.__anext__()
         await run_research_workflow(db, session_id=session_id, hooks=hooks)

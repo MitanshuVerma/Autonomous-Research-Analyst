@@ -1,5 +1,6 @@
 """Provider-neutral LLM interface and Gemini REST implementation."""
 
+import asyncio
 import logging
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -51,12 +52,14 @@ class GeminiLLMProvider(LLMProvider):
         model: str,
         base_url: str = "https://generativelanguage.googleapis.com/v1beta",
         timeout_seconds: float = 45.0,
+        rate_limit_retries: int = 3,
         client: httpx.AsyncClient | None = None,
     ) -> None:
         self._api_key = api_key
         self._model = model
         self._base_url = base_url.rstrip("/")
         self._timeout_seconds = timeout_seconds
+        self._rate_limit_retries = max(0, rate_limit_retries)
         self._client = client
 
     @property
@@ -89,30 +92,46 @@ class GeminiLLMProvider(LLMProvider):
             "x-goog-api-key": self._api_key,
         }
 
-        try:
-            if self._client is not None:
-                response = await self._client.post(
-                    url, json=payload, headers=headers, timeout=self._timeout_seconds
+        response: httpx.Response | None = None
+        for attempt in range(self._rate_limit_retries + 1):
+            try:
+                if self._client is not None:
+                    response = await self._client.post(
+                        url, json=payload, headers=headers, timeout=self._timeout_seconds
+                    )
+                else:
+                    async with httpx.AsyncClient(timeout=self._timeout_seconds) as client:
+                        response = await client.post(url, json=payload, headers=headers)
+            except httpx.TimeoutException as exc:
+                logger.warning("llm.timeout", extra={"model": self._model})
+                raise ServiceUnavailableError(
+                    message="The language model request timed out. Please retry.",
+                    code="llm_timeout",
+                ) from exc
+            except httpx.HTTPError as exc:
+                logger.warning(
+                    "llm.network_error",
+                    extra={"model": self._model, "error_type": type(exc).__name__},
                 )
-            else:
-                async with httpx.AsyncClient(timeout=self._timeout_seconds) as client:
-                    response = await client.post(url, json=payload, headers=headers)
-        except httpx.TimeoutException as exc:
-            logger.warning("llm.timeout", extra={"model": self._model})
-            raise ServiceUnavailableError(
-                message="The language model request timed out. Please retry.",
-                code="llm_timeout",
-            ) from exc
-        except httpx.HTTPError as exc:
-            logger.warning(
-                "llm.network_error",
-                extra={"model": self._model, "error_type": type(exc).__name__},
-            )
-            raise ServiceUnavailableError(
-                message="Unable to reach the language model provider.",
-                code="llm_unavailable",
-            ) from exc
+                raise ServiceUnavailableError(
+                    message="Unable to reach the language model provider.",
+                    code="llm_unavailable",
+                ) from exc
 
+            if response.status_code != 429 or attempt >= self._rate_limit_retries:
+                break
+
+            retry_after_raw = response.headers.get("Retry-After")
+            delay = 2.0 * (2**attempt)
+            if retry_after_raw and retry_after_raw.strip().isdigit():
+                delay = min(20.0, max(1.0, float(retry_after_raw.strip())))
+            logger.warning(
+                "llm.rate_limited_retrying",
+                extra={"model": self._model, "attempt": attempt + 1, "delay_s": delay},
+            )
+            await asyncio.sleep(delay)
+
+        assert response is not None
         if response.status_code == 429:
             logger.warning("llm.rate_limited", extra={"model": self._model})
             raise RateLimitError("The language model provider rate limit was reached.")
@@ -147,13 +166,31 @@ class GeminiLLMProvider(LLMProvider):
         return LLMResponse(text=text, model_name=self._model)
 
 
+_UNSUPPORTED_SCHEMA_KEYS: frozenset[str] = frozenset(
+    {
+        "title",
+        "$schema",
+        "minLength",
+        "maxLength",
+        "minItems",
+        "maxItems",
+        "minimum",
+        "maximum",
+        "exclusiveMinimum",
+        "exclusiveMaximum",
+        "format",
+        "default",
+    }
+)
+
+
 def _strip_unsupported_schema_keys(node: Any) -> Any:
-    """Remove JSON Schema keywords not accepted by Gemini's responseJsonSchema subset."""
+    """Remove JSON Schema keywords rejected or over-constrained by Gemini responseJsonSchema."""
     if isinstance(node, dict):
         return {
             key: _strip_unsupported_schema_keys(value)
             for key, value in node.items()
-            if key not in {"title", "$schema"}
+            if key not in _UNSUPPORTED_SCHEMA_KEYS
         }
     if isinstance(node, list):
         return [_strip_unsupported_schema_keys(item) for item in node]

@@ -1,6 +1,7 @@
 """SSE progress stream endpoint with monotonic sequence replay and live tailing."""
 
 import asyncio
+import contextlib
 import json
 from collections.abc import AsyncGenerator
 from uuid import UUID
@@ -100,18 +101,20 @@ async def stream_session_events(
             if await request.is_disconnected():
                 return
             await asyncio.sleep(1.0)
-            async with manager.session() as poll_db:
+            async with contextlib.aclosing(manager.session()) as session_gen:
+                poll_db = await session_gen.__anext__()
                 new_events = await list_session_events(
                     poll_db, session_id=session_id, after_sequence=cursor
                 )
-                for event in new_events:
-                    cursor = max(cursor, event.sequence_number)
-                    yield _format_sse_frame(event)
-                    if event.event_type in _TERMINAL_EVENTS:
-                        return
                 current = await poll_db.get(ResearchSession, session_id)
-                if current is None or current.status in TERMINAL_SESSION_STATUSES:
+                is_terminal = current is None or current.status in TERMINAL_SESSION_STATUSES
+            for event in new_events:
+                cursor = max(cursor, event.sequence_number)
+                yield _format_sse_frame(event)
+                if event.event_type in _TERMINAL_EVENTS:
                     return
+            if is_terminal:
+                return
 
     return StreamingResponse(
         _event_generator(),

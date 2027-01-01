@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
 from app.core.enums import EventType, PassageType, SourceAccessStatus
-from app.core.errors import NotFoundError
+from app.core.errors import NotFoundError, RateLimitError, ServiceUnavailableError
 from app.core.security import DNSResolver, _default_dns_resolver
 from app.db.models.evidence import Source, SourcePassage
 from app.services.chunking import (
@@ -193,9 +193,21 @@ async def ingest_source_passages(
     emb_model: str | None = None
     emb_dim: int | None = None
     if embedding_provider is not None and new_chunks:
-        vectors = await embedding_provider.embed_texts([c.text for c in new_chunks])
-        emb_model = embedding_provider.model_name
-        emb_dim = embedding_provider.dimension
+        try:
+            vectors = await embedding_provider.embed_texts([c.text for c in new_chunks])
+            emb_model = embedding_provider.model_name
+            emb_dim = embedding_provider.dimension
+        except (RateLimitError, ServiceUnavailableError) as exc:
+            logger.warning(
+                "retrieval.embedding_fallback_keyword_only",
+                extra={
+                    "source_id": str(source.id),
+                    "error_type": type(exc).__name__,
+                },
+            )
+            vectors = None
+            emb_model = None
+            emb_dim = None
 
     added_count = 0
     for idx, chunk in enumerate(new_chunks):
@@ -280,9 +292,18 @@ async def retrieve_passages_for_query(
     active_model: str | None = None
     active_dim: int | None = None
     if embedding_provider is not None:
-        query_embedding = (await embedding_provider.embed_texts([query]))[0]
-        active_model = embedding_provider.model_name
-        active_dim = embedding_provider.dimension
+        try:
+            query_embedding = (await embedding_provider.embed_texts([query]))[0]
+            active_model = embedding_provider.model_name
+            active_dim = embedding_provider.dimension
+        except (RateLimitError, ServiceUnavailableError) as exc:
+            logger.warning(
+                "retrieval.query_embedding_fallback_keyword_only",
+                extra={
+                    "session_id": str(session_id),
+                    "error_type": type(exc).__name__,
+                },
+            )
 
     query_tokens = _tokenize(query)
     scored: list[RetrievedPassage] = []

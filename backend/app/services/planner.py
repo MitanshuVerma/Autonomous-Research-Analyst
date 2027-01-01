@@ -4,6 +4,7 @@ This service never invokes search providers directly. Full source search can onl
 begin after a persisted plan passes explicit user approval.
 """
 
+import asyncio
 import json
 import logging
 from datetime import UTC, datetime
@@ -12,6 +13,7 @@ from uuid import UUID
 
 from pydantic import ValidationError
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -222,6 +224,17 @@ async def _persist_plan_version(
     return (await db.execute(stmt)).scalar_one()
 
 
+_PLAN_LOCKS: dict[UUID, asyncio.Lock] = {}
+
+
+def _get_plan_lock(session_id: UUID) -> asyncio.Lock:
+    lock = _PLAN_LOCKS.get(session_id)
+    if lock is None:
+        lock = asyncio.Lock()
+        _PLAN_LOCKS[session_id] = lock
+    return lock
+
+
 async def get_or_generate_plan(
     db: AsyncSession,
     *,
@@ -234,56 +247,72 @@ async def get_or_generate_plan(
     if existing is not None:
         return serialize_plan(existing, session)
 
-    if session.status not in {SessionStatus.DRAFT, SessionStatus.PLANNING}:
-        raise NotFoundError(f"No research plan exists for session '{session_id}'.")
+    async with _get_plan_lock(session_id):
+        # Re-check after acquiring lock so concurrent requests (e.g. React StrictMode)
+        # reuse the freshly generated v1 instead of double-calling the LLM.
+        await db.refresh(session)
+        existing = await _get_latest_plan(db, session_id)
+        if existing is not None:
+            return serialize_plan(existing, session)
 
-    # Resolve provider before mutating state so missing API keys leave session in draft.
-    llm_provider: LLMProvider = llm_provider_factory()
+        if session.status not in {SessionStatus.DRAFT, SessionStatus.PLANNING}:
+            raise NotFoundError(f"No research plan exists for session '{session_id}'.")
 
-    if session.status == SessionStatus.DRAFT:
-        transition_session_status(session, SessionStatus.PLANNING, current_stage="planning")
-        await db.commit()
+        # Resolve provider before mutating state so missing API keys leave session in draft.
+        llm_provider: LLMProvider = llm_provider_factory()
 
-    try:
-        draft, model_name = await generate_plan_draft(
-            research_question=session.research_question,
-            scope_config=session.scope_config,
-            llm_provider=llm_provider,
-        )
-    except Exception:
-        # Leave session recoverable in planning state rather than trapping it half-finished.
-        await db.rollback()
-        raise
+        if session.status == SessionStatus.DRAFT:
+            transition_session_status(session, SessionStatus.PLANNING, current_stage="planning")
+            await db.commit()
 
-    plan = await _persist_plan_version(
-        db,
-        session=session,
-        version=1,
-        research_question=session.research_question,
-        scope_assumptions=draft.scope_assumptions,
-        ambiguities=draft.ambiguities,
-        comparison_dimensions=draft.comparison_dimensions,
-        sub_questions_input=draft.sub_questions,
-        model_name=model_name,
-        prompt_version=PLANNER_PROMPT_VERSION,
-    )
-    transition_session_status(
-        session, SessionStatus.AWAITING_APPROVAL, current_stage="awaiting_approval"
-    )
-    await publish_event(
-        db,
-        session_id=session.id,
-        event_type=EventType.PLAN_GENERATED,
-        payload={
-            "plan_id": str(plan.id),
-            "version": plan.version,
-            "sub_question_count": len(plan.sub_questions),
-            "model_name": model_name,
-            "prompt_version": PLANNER_PROMPT_VERSION,
-        },
-    )
-    await db.commit()
-    return serialize_plan(plan, session)
+        try:
+            draft, model_name = await generate_plan_draft(
+                research_question=session.research_question,
+                scope_config=session.scope_config,
+                llm_provider=llm_provider,
+            )
+        except Exception:
+            # Leave session recoverable in planning state rather than trapping it half-finished.
+            await db.rollback()
+            raise
+
+        try:
+            plan = await _persist_plan_version(
+                db,
+                session=session,
+                version=1,
+                research_question=session.research_question,
+                scope_assumptions=draft.scope_assumptions,
+                ambiguities=draft.ambiguities,
+                comparison_dimensions=draft.comparison_dimensions,
+                sub_questions_input=draft.sub_questions,
+                model_name=model_name,
+                prompt_version=PLANNER_PROMPT_VERSION,
+            )
+            transition_session_status(
+                session, SessionStatus.AWAITING_APPROVAL, current_stage="awaiting_approval"
+            )
+            await publish_event(
+                db,
+                session_id=session.id,
+                event_type=EventType.PLAN_GENERATED,
+                payload={
+                    "plan_id": str(plan.id),
+                    "version": plan.version,
+                    "sub_question_count": len(plan.sub_questions),
+                    "model_name": model_name,
+                    "prompt_version": PLANNER_PROMPT_VERSION,
+                },
+            )
+            await db.commit()
+            return serialize_plan(plan, session)
+        except IntegrityError:
+            await db.rollback()
+            winner = await _get_latest_plan(db, session_id)
+            if winner is not None:
+                fresh_session = await get_session(db, session_id)
+                return serialize_plan(winner, fresh_session)
+            raise
 
 
 async def update_plan(

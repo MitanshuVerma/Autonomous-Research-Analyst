@@ -24,6 +24,7 @@ from app.db.models.evidence import SearchRun, Source
 from app.db.models.session import ResearchPlan, SubQuestion
 from app.providers.arxiv import ArxivSearchProvider
 from app.providers.base import ProviderError, SearchProvider, SearchResult
+from app.providers.openalex import OpenAlexSearchProvider
 from app.providers.semantic_scholar import SemanticScholarSearchProvider
 from app.providers.web_search import TavilySearchProvider
 from app.services.event_publisher import publish_event
@@ -75,14 +76,26 @@ def build_configured_search_providers(settings: Settings) -> tuple[list[SearchPr
             timeout_seconds=settings.http_timeout_seconds,
             retry_attempts=settings.search_retry_attempts,
         ),
-        SemanticScholarSearchProvider(
-            base_url=settings.semantic_scholar_api_url,
-            api_key=settings.semantic_scholar_api_key,
+        OpenAlexSearchProvider(
+            base_url=settings.openalex_api_base_url,
+            mailto=settings.openalex_mailto,
             timeout_seconds=settings.http_timeout_seconds,
             retry_attempts=settings.search_retry_attempts,
         ),
     ]
     skipped: list[str] = []
+
+    if settings.semantic_scholar_api_key:
+        providers.append(
+            SemanticScholarSearchProvider(
+                base_url=settings.semantic_scholar_api_url,
+                api_key=settings.semantic_scholar_api_key,
+                timeout_seconds=settings.http_timeout_seconds,
+                retry_attempts=settings.search_retry_attempts,
+            )
+        )
+    else:
+        skipped.append("semantic_scholar:api_key_missing")
 
     if settings.web_search_provider == "tavily" and settings.tavily_api_key:
         providers.append(

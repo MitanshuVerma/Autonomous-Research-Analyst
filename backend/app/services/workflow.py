@@ -77,8 +77,11 @@ async def run_research_workflow(
         (SessionStatus.GENERATING_REPORT, "generating_report", hooks.generate_report),
     ]
 
+    status_to_index = {st: idx for idx, (st, _name, _hook) in enumerate(ordered_stages)}
+    start_index = status_to_index.get(session.status, 0)
+
     try:
-        for target_status, stage_name, hook in ordered_stages:
+        for target_status, stage_name, hook in ordered_stages[start_index:]:
             if await _is_cancellation_requested(db, session_id):
                 session = await get_session(db, session_id)
                 await _finalize_cancelled(db, session)

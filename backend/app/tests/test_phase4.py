@@ -25,6 +25,7 @@ from app.db.session import DatabaseManager, get_db_session
 from app.main import create_app
 from app.providers.arxiv import ArxivSearchProvider
 from app.providers.base import ProviderError, SearchProvider, SearchResult
+from app.providers.openalex import OpenAlexSearchProvider
 from app.providers.semantic_scholar import SemanticScholarSearchProvider
 from app.providers.web_search import TavilySearchProvider
 from app.services.event_publisher import list_session_events
@@ -217,12 +218,66 @@ async def test_tavily_adapter_rate_limit_timeout_and_key_safety() -> None:
             await provider.search("RAG benchmarks")
         assert exc.value.code == "timeout"
 
-    # Unconfigured Tavily key skips cleanly instead of pretending it ran.
+    # Unconfigured Semantic Scholar & Tavily keys skip cleanly; OpenAlex works keyless.
     providers, skipped = build_configured_search_providers(
-        Settings(_env_file=None, tavily_api_key=None)
+        Settings(_env_file=None, tavily_api_key=None, semantic_scholar_api_key=None)
     )
-    assert [p.name for p in providers] == ["arxiv", "semantic_scholar"]
-    assert skipped == ["tavily:api_key_missing"]
+    assert [p.name for p in providers] == ["arxiv", "openalex"]
+    assert skipped == ["semantic_scholar:api_key_missing", "tavily:api_key_missing"]
+
+
+@pytest.mark.asyncio
+async def test_openalex_adapter_reconstructs_abstract_and_maps_fields() -> None:
+    sample_payload = {
+        "results": [
+            {
+                "id": "https://openalex.org/W2626778328",
+                "doi": "https://doi.org/10.48550/arXiv.1706.03762",
+                "display_name": "Attention Is All You Need",
+                "publication_year": 2017,
+                "publication_date": "2017-06-12",
+                "type": "preprint",
+                "ids": {"arxiv": "https://arxiv.org/abs/1706.03762"},
+                "authorships": [
+                    {"author": {"display_name": "Ashish Vaswani"}},
+                    {"author": {"display_name": "Noam Shazeer"}},
+                ],
+                "primary_location": {
+                    "landing_page_url": "https://arxiv.org/abs/1706.03762",
+                    "pdf_url": "https://arxiv.org/pdf/1706.03762.pdf",
+                    "source": {"display_name": "arXiv"},
+                },
+                "best_oa_location": {
+                    "landing_page_url": "https://arxiv.org/abs/1706.03762",
+                    "pdf_url": "https://arxiv.org/pdf/1706.03762.pdf",
+                },
+                "abstract_inverted_index": {
+                    "We": [0],
+                    "propose": [1],
+                    "the": [2],
+                    "Transformer": [3],
+                    "architecture.": [4],
+                },
+            }
+        ]
+    }
+
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda _req: httpx.Response(200, json=sample_payload))
+    ) as client:
+        provider = OpenAlexSearchProvider(client=client, retry_attempts=0)
+        results = await provider.search("attention transformer", limit=5)
+
+    assert len(results) == 1
+    item = results[0]
+    assert item.provider == "openalex"
+    assert item.title == "Attention Is All You Need"
+    assert item.abstract == "We propose the Transformer architecture."
+    assert item.authors == ["Ashish Vaswani", "Noam Shazeer"]
+    assert item.arxiv_id == "1706.03762"
+    assert item.raw_metadata["pdf_url"] == "https://arxiv.org/pdf/1706.03762.pdf"
+    assert item.access_status == SourceAccessStatus.FULL_TEXT_ACCESSIBLE
+    assert item.source_type == SourceType.PREPRINT
 
 
 # --- Normalization & Deduplication ---
