@@ -1,7 +1,13 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { SourceRecord } from '@/types/source';
 import { PassageViewerDrawer } from './PassageViewerDrawer';
+
+function renderDrawer(node: React.ReactElement) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(<QueryClientProvider client={client}>{node}</QueryClientProvider>);
+}
 
 const fullTextSource: SourceRecord = {
   id: 'src-1',
@@ -59,7 +65,7 @@ const fullTextSource: SourceRecord = {
 describe('PassageViewerDrawer (Phase 5)', () => {
   it('renders full_text, abstract, snippet passages, locators, and missing locator fallback', () => {
     const onClose = vi.fn();
-    render(<PassageViewerDrawer source={fullTextSource} open onClose={onClose} />);
+    renderDrawer(<PassageViewerDrawer source={fullTextSource} open onClose={onClose} />);
 
     expect(screen.getByRole('dialog', { name: 'RAG Full-Text Paper' })).toBeInTheDocument();
     expect(screen.getByText('Full text')).toBeInTheDocument();
@@ -101,7 +107,7 @@ describe('PassageViewerDrawer (Phase 5)', () => {
       passages: [],
     };
 
-    render(<PassageViewerDrawer source={metadataOnlySource} open onClose={vi.fn()} />);
+    renderDrawer(<PassageViewerDrawer source={metadataOnlySource} open onClose={vi.fn()} />);
 
     expect(screen.getByText('Passage unavailable')).toBeInTheDocument();
     expect(screen.getByText('Source link unavailable')).toBeInTheDocument();

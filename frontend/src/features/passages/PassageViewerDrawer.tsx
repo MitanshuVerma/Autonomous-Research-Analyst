@@ -1,19 +1,33 @@
+import { useQuery } from '@tanstack/react-query';
 import { ExternalLink, FileX2 } from 'lucide-react';
-import { EmptyState } from '@/components/feedback';
-import { AccessStatusBadge, Drawer } from '@/components/ui';
+import { ApiError } from '@/api/client';
+import { getSourcePassages } from '@/api/sources';
+import { EmptyState, ErrorState } from '@/components/feedback';
+import { AccessStatusBadge, Drawer, SkeletonText } from '@/components/ui';
 import { getSafeExternalUrl } from '@/lib/url';
 import type { SourceRecord } from '@/types/source';
 import { PassageCard } from './PassageCard';
 
 export function PassageViewerDrawer({
+  sessionId,
   source,
   open,
   onClose,
 }: {
+  sessionId?: string;
   source: SourceRecord | null;
   open: boolean;
   onClose: () => void;
 }) {
+  const hasEmbeddedPassages = Array.isArray(source?.passages);
+  const shouldFetch = Boolean(open && source && sessionId && !hasEmbeddedPassages);
+
+  const passagesQuery = useQuery({
+    queryKey: ['sessions', sessionId ?? '', 'sources', source?.id ?? '', 'passages'],
+    queryFn: ({ signal }) => getSourcePassages(sessionId!, source!.id, signal),
+    enabled: shouldFetch,
+  });
+
   if (!source) {
     return (
       <Drawer open={open} onClose={onClose} title="Passages">
@@ -27,7 +41,7 @@ export function PassageViewerDrawer({
   }
 
   const safeUrl = getSafeExternalUrl(source.canonical_url);
-  const passages = source.passages ?? [];
+  const passages = hasEmbeddedPassages ? (source.passages ?? []) : (passagesQuery.data ?? []);
 
   return (
     <Drawer
@@ -65,7 +79,24 @@ export function PassageViewerDrawer({
       }
     >
       <div className="space-y-4">
-        {passages.length === 0 ? (
+        {shouldFetch && passagesQuery.isPending ? (
+          <div
+            aria-busy="true"
+            className="rounded-[6px] border border-border-subtle bg-surface p-5"
+          >
+            <SkeletonText lines={4} />
+          </div>
+        ) : shouldFetch && passagesQuery.isError ? (
+          <ErrorState
+            title="Could not load passages"
+            message={
+              passagesQuery.error instanceof ApiError
+                ? passagesQuery.error.userMessage
+                : 'Unable to load stored passages for this source.'
+            }
+            onRetry={() => void passagesQuery.refetch()}
+          />
+        ) : passages.length === 0 ? (
           <EmptyState
             icon={<FileX2 className="h-5 w-5" />}
             title="Passage unavailable"

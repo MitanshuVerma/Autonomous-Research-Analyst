@@ -190,6 +190,7 @@ export function SourcesPanel({
       )}
 
       <PassageViewerDrawer
+        sessionId={sessionId}
         source={inspectedSource}
         open={Boolean(inspectedSource)}
         onClose={() => setInspectedSource(null)}
